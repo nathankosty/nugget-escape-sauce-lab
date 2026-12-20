@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nugget Escape: The Sauce Lab</title>
+<meta name="claude:search" content="A six-room math escape room for 5th graders. The 4 Piece Nugs Squad (chicken nuggets in red-and-black team gear) and Pip the Pickle sneak through a kitchen at night, then beat the villain Dr. Deep Fry in a boss fight; every question is drawn as a scene with the characters in action, on conveyor belts, inside boxes, beside a pickle jar. Students solve randomized division, fraction, equation, volume, decimal and multi-step word problems with step-by-step clues, and finish with a downloadable certificate. Like a classroom digital breakout game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#24170e;--muted:#5f4b3b;--paper:#fffaf1;--line:#ead6b8;--acc:#c94a17;--bg:#2a1510;--bg2:#5a2614;--hdr:#fff3e6;--veil:rgba(12,5,2,.55);--ok:#167a46;--err:#b3261e}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;font:17px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh;overflow-x:clip}
+h1,h2,h3,button{font-family:Fredoka,Nunito,system-ui,sans-serif}
+#room{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+#room svg{width:100%;height:100%;display:block}
+#room *{animation:none!important}
+#room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--veil) 0%,color-mix(in srgb,var(--veil) 55%,transparent) 45%,var(--veil) 100%)}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 28px}
+</style>
+</head>
+<body>
+<div id="room" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="hz" viewBox="0 0 452 640"><image id="hzimg" width="452" height="640"/></symbol></defs></svg>
+<div class="wrap">
+
+<style>
+.top{background:color-mix(in srgb,var(--bg) 86%,transparent);border:2px solid color-mix(in srgb,var(--hdr) 18%,transparent);border-radius:22px;padding:12px 14px;margin-bottom:14px;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+header{display:flex;align-items:center;gap:14px;color:var(--hdr)}
+header img{height:74px;width:auto;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+header h1{margin:0;font-size:clamp(26px,4.6vw,46px);line-height:1.05;font-weight:700}
+header p{margin:4px 0 0;font-size:15px;opacity:.92}
+.rooms{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.rm{display:flex;align-items:center;gap:8px;min-height:54px;padding:6px 10px;border-radius:14px;border:2px solid color-mix(in srgb,var(--hdr) 28%,transparent);background:color-mix(in srgb,var(--hdr) 10%,transparent);color:var(--hdr);font-weight:600;font-size:15px;line-height:1.15;text-align:left;cursor:pointer}
+.rm svg{flex:none;width:26px;height:26px}
+.rm small{display:block;font:700 12px/1.2 Nunito,sans-serif;opacity:.88}
+.rm.on{background:var(--paper);color:var(--ink);border-color:var(--acc)}
+.rm.got{border-color:#f2b705;background:#fff2bf;color:#4a3300}
+.rm.got.on{box-shadow:0 0 0 3px var(--acc)}
+.rm:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid #4da3ff;outline-offset:2px}
+@media(max-width:760px){.top{padding:10px}.rooms{gap:6px;margin-top:10px}.rm{justify-content:center;min-height:46px;padding:4px;gap:4px;font-size:18px}.rm small,.rm .rl{display:none}.rm svg{width:20px;height:20px}header img{height:58px}header p{font-size:14px}}
+</style>
+<div class="top">
+<header>
+  <img id="logo" alt="Red horse mascot" height="74">
+  <div><h1>Nugget Escape: The Sauce Lab</h1><p>Help the 4 Piece Nugs Squad dodge the fryer, rescue Pip the Pickle, and beat Dr. Deep Fry before 6:00 AM.</p></div>
+</header>
+<nav class="rooms" id="rooms" aria-label="Rooms"></nav>
+</div>
+
+<style>
+main{display:grid;gap:16px}
+.scene{position:relative;container-type:size;height:clamp(290px,76vw,380px);border-radius:24px;overflow:hidden;background:var(--bg);box-shadow:0 12px 30px rgba(0,0,0,.4);border:3px solid color-mix(in srgb,var(--hdr) 25%,transparent)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.scene{position:sticky;top:12px;height:clamp(430px,calc(100vh - 200px),580px)}}
+#bg,#act{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+svg .bub{animation:rise 2.4s ease-in infinite}
+svg .bub.up{animation-name:rise2;animation-duration:3.4s}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-40px);opacity:0}}
+@keyframes rise2{from{transform:translateY(0);opacity:.7}to{transform:translateY(-150px);opacity:0}}
+svg .spin{transform-box:fill-box;transform-origin:center;animation:spin 9s linear infinite}
+svg .spin.rev{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+svg .belt{animation:belt 1.1s linear infinite}
+svg .belt.rev{animation-direction:reverse}
+@keyframes belt{to{transform:translateX(-40px)}}
+svg .ride{animation:ride 6.6s linear infinite}
+@keyframes ride{to{transform:translateX(300px)}}
+svg .ride2{animation:ride2 2.2s linear infinite}
+@keyframes ride2{to{transform:translateX(-160px)}}
+svg .drift{animation:drift 14s ease-in-out infinite}
+@keyframes drift{50%{transform:translateX(40px)}}
+svg .tw{animation:tw 2s ease-in-out infinite}
+@keyframes tw{50%{opacity:.2}}
+svg .drip{animation:drip 1.1s ease-in infinite}
+@keyframes drip{from{transform:translateY(0);opacity:1}85%{opacity:1}to{transform:translateY(34px);opacity:0}}
+svg .fall{animation:fall2 1.4s ease-in infinite}
+@keyframes fall2{from{transform:translate(0,0);opacity:1}to{transform:translate(-40px,70px);opacity:.2}}
+svg .spd{animation:spd .5s steps(2) infinite}
+@keyframes spd{50%{opacity:.25}}
+svg .patrol{animation:patrol 7s ease-in-out infinite}
+@keyframes patrol{50%{transform:translateX(-60px)}}
+svg .stop{animation:none!important}
+svg .blast{stroke-dasharray:760;animation:draw .35s ease-out}
+@keyframes draw{from{stroke-dashoffset:760}}
+svg .splat{transform-box:fill-box;transform-origin:center;animation:popin .45s .25s both}
+@keyframes popin{from{transform:scale(0)}60%{transform:scale(1.25)}}
+svg .rattle{transform-box:fill-box;transform-origin:50% 100%;animation:rattle 1.3s ease-in-out infinite}
+@keyframes rattle{0%,65%,100%{transform:none}72%{transform:rotate(-1.2deg)}84%{transform:rotate(1.2deg)}}
+svg .bslide{transform-box:fill-box;transform-origin:50% 100%;animation:bslide 2.2s ease-in both}
+@keyframes bslide{0%{transform:none}12%{transform:rotate(-12deg)}22%{transform:rotate(14deg)}34%{transform:translateX(12px) rotate(-62deg)}82%{transform:translateX(170px) rotate(-78deg);opacity:1}100%{transform:translateX(205px) rotate(-78deg);opacity:0}}
+svg .dpanel{transform-box:fill-box;transform-origin:100% 50%;animation:dclose .45s 2.1s ease-in both,rattle 1.3s 3.2s ease-in-out infinite}
+@keyframes dclose{from{transform:scaleX(.1)}to{transform:scaleX(1)}}
+svg .dash{animation:dash .5s 2s ease-out both}
+@keyframes dash{from{transform:translateX(-160px)}}
+svg .lockin{transform-box:fill-box;transform-origin:center;animation:popin .45s 2.65s both}
+svg .letout{animation:fadein .4s 3.3s both}
+@keyframes fadein{from{opacity:0}}
+.bubble.late,#tail.late{animation:fadein .3s 3.1s both}
+.certblock{animation:fadein .6s 4.4s both}
+svg .pipx{animation:px 4s linear forwards,pfade 4s linear forwards}
+svg .pipy{animation:py 4s forwards}
+svg .pipr{transform-box:fill-box;transform-origin:50% 50%;animation:pr 4s forwards}
+@keyframes px{0%{transform:translateX(0)}20%{transform:translateX(100px)}26%{transform:translateX(104px)}60%,100%{transform:translateX(233px)}}
+@keyframes py{0%,24%{transform:translateY(0)}27%{transform:translateY(6px);animation-timing-function:ease-out}43%{transform:translateY(-140px);animation-timing-function:ease-in}60%,100%{transform:translateY(92px)}}
+@keyframes pr{0%,29%{transform:rotate(0)}58%,100%{transform:rotate(720deg)}}
+@keyframes pfade{0%,59%{opacity:1}63%,100%{opacity:0}}
+svg .boardb{transform-box:fill-box;transform-origin:0% 50%;animation:bb 4s forwards}
+@keyframes bb{0%,22%{transform:none}27%{transform:rotate(5deg)}32%{transform:rotate(-3deg)}37%{transform:rotate(1.5deg)}42%,100%{transform:none}}
+svg .splash{transform-box:fill-box;transform-origin:50% 100%;animation:spl 4s forwards}
+@keyframes spl{0%,59%{opacity:0;transform:scale(.2)}66%{opacity:1;transform:scale(1.1)}86%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+svg .pipup{animation:pu 4.4s forwards}
+@keyframes pu{0%,74%{opacity:0;transform:translateY(40px)}90%,100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){svg .pipx,svg .bslide{display:none}}
+#act .ch{transform-box:fill-box;transform-origin:50% 100%;animation:bob 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+#act .ch.hop{animation:hop .55s ease-out 2}
+#act .ch.shake{animation:shake .5s ease-in-out}
+#act .ch.party{animation:hop .8s ease-out infinite;animation-delay:var(--d,0s)}
+#act .ch.wob{animation:wob 1.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) scale(1.01,.99)}}
+@keyframes hop{30%{transform:translateY(-26px) rotate(-4deg)}60%{transform:translateY(0) scale(1.06,.94)}}
+@keyframes shake{20%,60%{transform:translateX(-7px) rotate(-3deg)}40%,80%{transform:translateX(7px) rotate(3deg)}}
+@keyframes wob{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;z-index:4;pointer-events:none}
+.chip{background:rgba(20,12,6,.76);color:#fff;border-radius:14px;padding:6px 12px;font:600 15px/1.2 Fredoka,sans-serif;max-width:50%}
+.chip small{display:block;font:700 12px/1.25 Nunito,sans-serif;opacity:.88}
+.chip.tr{text-align:right;pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.locks{display:flex;gap:5px;margin-top:5px}
+.locks i{width:13px;height:13px;border-radius:50%;background:#4b3c31;border:2px solid #9c8a7a}
+.locks i.y{background:#3ddc84;border-color:#c4f7da;box-shadow:0 0 8px #3ddc84}
+.hp{display:flex;gap:4px;justify-content:flex-end;margin-top:5px}
+.hp i{width:26px;height:11px;border-radius:5px;background:#4b3c31;border:1.5px solid #9c8a7a}
+.hp i.on{background:#e63946;border-color:#ffb3b8;box-shadow:0 0 8px #e63946}
+#ov{position:absolute;inset:0;pointer-events:none;z-index:5}
+.cn{position:absolute;transform:translateX(-50%);font:700 12px/1.2 Fredoka,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.bubble{position:absolute;left:0;top:0;width:max-content;max-width:min(250px,62cqw);background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:7px 12px;font:700 15px/1.3 Nunito,sans-serif;animation:pop .3s ease-out}
+.bubble b{display:block;font:600 13px/1.2 Fredoka,sans-serif;color:var(--acc)}
+#tail{position:absolute;left:0;top:0;overflow:visible}
+@keyframes pop{from{opacity:0;scale:.85}}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.confetti i{position:absolute;top:-16px;width:10px;height:14px;border-radius:2px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(calc(100cqh + 40px)) rotate(600deg)}}
+</style>
+<main>
+  <section class="scene" id="scene" aria-label="Story scene">
+    <svg id="bg" viewBox="0 0 800 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+    <svg id="act" viewBox="0 0 800 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+    <div class="confetti" id="confetti"></div>
+    <div class="hud" id="hud"></div>
+    <div id="ov"></div>
+  </section>
+
+<style>
+.card{background:var(--paper);border-radius:24px;padding:clamp(16px,3vw,26px);box-shadow:0 12px 30px rgba(0,0,0,.3);border:3px solid var(--line)}
+.tag{display:inline-block;font:800 13px/1.2 Nunito,sans-serif;color:#7a3a07;background:#ffe3c7;padding:5px 11px;border-radius:999px}
+.card h2{font-size:clamp(28px,3.6vw,38px);line-height:1.05;margin:10px 0 10px;font-weight:700}
+.card p{margin:0 0 12px}
+.skill{font-size:15px;color:var(--muted)}
+.dots{display:flex;gap:6px;align-items:center;font:800 14px Nunito,sans-serif;color:var(--muted);margin:0 0 12px}
+.dots i{width:34px;height:10px;border-radius:6px;background:#ead6b8}
+.dots i.y{background:var(--ok)}.dots i.c{background:var(--acc)}
+.dots span{margin-left:6px}
+.ask{background:#fff1dc;border-left:6px solid var(--acc);border-radius:12px;padding:12px 14px;font-weight:800;font-size:18px;margin:12px 0 6px}
+.fmt{font-size:14px;color:var(--muted)}
+form{display:flex;flex-wrap:wrap;gap:10px}
+input[type=text]{flex:1 1 170px;font:700 20px/1.2 Nunito,sans-serif;padding:11px 14px;min-height:52px;border:3px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+input[type=text]:focus{border-color:var(--acc);outline:none}
+input:disabled{background:#f3ece0}
+.btn{min-height:52px;padding:0 20px;border-radius:14px;border:0;font-size:18px;font-weight:600;cursor:pointer;background:var(--acc);color:#fff}
+.btn:hover{filter:brightness(.93)}
+.btn.alt{background:#f1e4cf;color:var(--ink);border:2px solid var(--line)}
+.btn.sm{min-height:44px;font-size:15px;padding:0 14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.pulse{animation:pulse 1s ease-in-out 3}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(77,163,255,.5)}}
+.fb{min-height:26px;margin:12px 0 0!important;font-weight:800;display:flex;align-items:center;gap:10px}
+.fb.ok{color:var(--ok)}.fb.err{color:var(--err)}.fb.near{color:#8a5200}.fb.peek{color:#6b3fa0}
+.mini{width:44px;flex:none;transform-origin:50% 100%}
+.mini svg{width:100%;height:auto;display:block;overflow:visible}
+.mini.hop{animation:hop .55s ease-out 2}.mini.shake{animation:shake .5s ease-in-out}
+.clues{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.clues li{background:#eaf2ff;color:#1d3c6e;border-radius:12px;padding:10px 12px;font-size:16px;animation:pop .3s}
+.clues b{font-family:Fredoka,sans-serif;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.link{background:none;border:0;padding:0;min-height:44px;color:var(--acc);font:700 15px Nunito,sans-serif;text-decoration:underline;cursor:pointer}
+.crew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 14px;padding:0;list-style:none}
+.crew li{background:#fff1dc;border-radius:12px;padding:8px 10px;font-size:15px;line-height:1.35}
+.crew b{display:block;font:600 17px Fredoka,sans-serif;color:var(--acc)}
+.lbl{display:block;font-weight:800;font-size:15px;margin:0 0 6px}
+#nm,#cname{width:100%}
+.keybig{display:flex;align-items:center;gap:14px;background:#fff2bf;border:3px solid #f2b705;border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.keybig svg{width:60px;height:60px;flex:none;animation:spinin .9s ease-out}
+.keybig b{font:600 20px Fredoka,sans-serif;display:block}
+@keyframes spinin{from{transform:rotate(-220deg) scale(.2);opacity:0}}
+.certimg{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);margin:4px 0 8px;background:#fff7e0;aspect-ratio:1650/1275}
+.tip{font-size:14px;color:var(--muted);margin:0 0 12px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-top:18px;padding-top:14px;border-top:2px dashed var(--line);font-size:14px;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:520px){.crew{grid-template-columns:minmax(0,1fr)}.btn{font-size:17px}}
+</style>
+  <section class="card" id="card"></section>
+</main>
+</div>
+
+<script>
+'use strict';{
+const $=id=>document.getElementById(id);
+const HORSE='data:image/png;base64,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',HW=452,HH=640;
+$('logo').src=HORSE;$('hzimg').setAttribute('href',HORSE);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const KEY='nugget_escape_v3',NQ=3;
+
+/* ---------- exact math helpers ---------- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};
+const F=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return[n/g,d/g]};
+const fadd=(a,b)=>F(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);
+const fsub=(a,b)=>F(a[0]*b[1]-b[0]*a[1],a[1]*b[1]);
+const feq=(a,b)=>a[0]*b[1]===b[0]*a[1];
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const mix=f=>{const n=f[0],d=f[1];if(d===1)return String(n);const w=Math.floor(n/d),r=n%d;return w?`${w} ${r}/${d}`:`${r}/${d}`};
+const num=n=>n.toLocaleString('en-US');
+const dec=h=>(h/100).toFixed(2).replace(/0$/,'').replace(/\.0$/,'');
+const D=dec,s_=n=>n===1?'':'s';
+const ansStr=q=>q.kind==='frac'?mix(q.ans):q.kind==='dec'?dec(q.ans[0]*100/q.ans[1]):num(q.ans[0]);
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function leaks(q){const a=ansStr(q),txt=[q.story,q.say,q.ask,...q.hints].join(' \u2022 ');return[a,a.replace(/,/g,'')].some(f=>new RegExp(`(^|[^\\d.,/])${rx(f)}(?![\\d/]|[.,]\\d)`).test(txt))}
+
+/* ---------- seeded random numbers (each player gets their own) ---------- */
+const mulberry=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hashSeed=(...xs)=>xs.reduce((h,x)=>Math.imul(h^(x|0),0x9E3779B1)+0x6C8E9CF5|0,0x2545F491);
+function mkR(seed){const f=mulberry(seed);f();f();const R={f,i:(a,b)=>a+Math.floor(f()*(b-a+1)),p:arr=>arr[Math.floor(f()*arr.length)]};R.pf=d=>{let n;do{n=R.i(1,d-1)}while(gcd(n,d)!==1);return n};return R}
+function newSeed(){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]|0}catch(e){return Math.floor(Math.random()*2147483647)}}
+
+/* ---------- characters (in red-and-black team gear) ---------- */
+const CH={crisp:{name:'Pepite',w:1},nug:{name:'Nug',w:.82},crunch:{name:'Bruh',w:1.12},bite:{name:'Saucy',w:1},pip:{name:'Pip',w:.92},boss:{name:'Dr. Deep Fry',w:1}};
+const YAY={crisp:['That\u2019s how we do it!','Lock open! Onward, team!','Nice thinking!'],nug:['We did it?! We DID it!','Phew. My crumbs stopped shaking.','I knew we could! ...Mostly.'],crunch:['Bruh. Too easy.','Numbers don\u2019t scare me!','Count it, crunch it, solve it!'],bite:['That answer was un-BITE-lievable!','Sauce-some!','Nailed it. Nugget-ed it.'],pip:['Dill-ightful!','Perfectly pickled!','A big dill of a win!']};
+const OOPS={crisp:['Not quite. Let\u2019s check our steps.','Hmm, the lock didn\u2019t budge. Try again!'],nug:['Eek! The lock buzzed. Maybe a clue would help?','Oh no, oh no... okay. Let\u2019s try again.'],crunch:['Bruh... my count says something\u2019s off.','Close! Let\u2019s re-count.'],bite:['That answer is a little undercooked.','Hmm, not quite crispy yet.'],pip:['Close, but not quite pickled.','Let\u2019s measure that again.']};
+const CLUE={crisp:'Good idea. Let\u2019s use a clue.',nug:'A clue! Clues are my favorite.',crunch:'Clue time. Let\u2019s crunch it step by step.',bite:'A clue? Ooh, a sneak peek.',pip:'Even pickles need hints sometimes.'};
+const NOPE=['Not quite. Check your work and try again.','Not yet! Try another strategy.','Hmm, the lock didn\u2019t open. Check each step.'];
+const INK='#2b1a0e';
+let uid=0;
+const hz=(x,y,h)=>`<use href="#hz" x="${x}" y="${y}" width="${(h*HW/HH).toFixed(1)}" height="${h}"/>`;
+function face(x1,x2,y,mx,my,s,mood){
+  const W=x=>`<ellipse cx="${x}" cy="${y}" rx="${9*s}" ry="${10*s}" fill="#fff" stroke="${INK}" stroke-width="${2*s}"/>`;
+  const P=(x,dx,dy)=>`<circle cx="${x+dx*s}" cy="${y+dy*s}" r="${4.6*s}" fill="${INK}"/><circle cx="${x+(dx+1.6)*s}" cy="${y+(dy-1.8)*s}" r="${1.5*s}" fill="#fff"/>`;
+  const L=(d,w=3.5)=>`<path d="${d}" stroke="${INK}" stroke-width="${w*s}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(mood==='happy')return[x1,x2].map(x=>L(`M${x-8*s} ${y+2*s}Q${x} ${y-9*s} ${x+8*s} ${y+2*s}`,4)).join('')+`<path d="M${mx-12*s} ${my-5*s}Q${mx} ${my+16*s} ${mx+12*s} ${my-5*s}Z" fill="#5a1e0e" stroke="${INK}" stroke-width="${2*s}" stroke-linejoin="round"/><ellipse cx="${mx}" cy="${my+5*s}" rx="${5*s}" ry="${2.8*s}" fill="#e46a5e"/><circle cx="${x1-7*s}" cy="${y+13*s}" r="${5*s}" fill="#f2786a" opacity=".55"/><circle cx="${x2+7*s}" cy="${y+13*s}" r="${5*s}" fill="#f2786a" opacity=".55"/>`;
+  if(mood==='sad')return W(x1)+W(x2)+P(x1,0,3)+P(x2,0,3)+L(`M${x1-10*s} ${y-10*s}L${x1+5*s} ${y-16*s}`,3)+L(`M${x2+10*s} ${y-10*s}L${x2-5*s} ${y-16*s}`,3)+L(`M${mx-9*s} ${my+5*s}Q${mx} ${my-5*s} ${mx+9*s} ${my+5*s}`)+`<path d="M${x2+19*s} ${y-20*s}q${5*s} ${8*s} 0 ${11*s}q${-5*s} ${-3*s} 0 ${-11*s}Z" fill="#9ad8ff" stroke="#3a8fc4" stroke-width="${1.5*s}"/>`;
+  if(mood==='think')return W(x1)+W(x2)+P(x1,3,-4)+P(x2,3,-4)+L(`M${x1-9*s} ${y-14*s}L${x1+7*s} ${y-14*s}`,3)+L(`M${x2-8*s} ${y-15*s}Q${x2} ${y-22*s} ${x2+9*s} ${y-16*s}`,3)+L(`M${mx-7*s} ${my+2*s}L${mx+8*s} ${my-1*s}`);
+  if(mood==='worry')return W(x1)+W(x2)+P(x1,0,1)+P(x2,0,1)+L(`M${x1-9*s} ${y-12*s}L${x1+5*s} ${y-15*s}`,2.5)+L(`M${x2+9*s} ${y-12*s}L${x2-5*s} ${y-15*s}`,2.5)+`<ellipse cx="${mx}" cy="${my}" rx="${4*s}" ry="${5*s}" fill="#5a1e0e"/>`;
+  return W(x1)+W(x2)+P(x1,1,1)+P(x2,1,1)+L(`M${mx-9*s} ${my-2*s}Q${mx} ${my+6*s} ${mx+9*s} ${my-2*s}`);
+}
+const limbs=(arms,ink)=>`<g stroke="${ink}" stroke-width="6" stroke-linecap="round">${arms.map(a=>`<path d="M${a[0]} ${a[1]}L${a[2]} ${a[3]}"/>`).join('')}</g>${arms.map(a=>`<circle cx="${a[2]}" cy="${a[3]}" r="5.5" fill="${ink}"/>`).join('')}`;
+const BODY='M18 64C12 34 38 14 62 18C88 12 110 34 104 62C112 88 96 116 62 118C32 122 8 98 18 64Z';
+const ARMS={idle:[[18,72,3,90],[104,72,119,90]],happy:[[18,64,2,40],[104,64,120,40]],sad:[[20,78,10,100],[102,78,112,100]],think:[[18,74,3,92],[102,82,84,100]],worry:[[20,74,8,94],[102,74,114,94]]};
+const CRUMBS=[[36,40],[82,30],[28,92],[92,98],[58,106],[99,76],[22,74]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3.2" ry="2.4" fill="#c77c1f" opacity=".7"/>`).join('');
+function nugInner(id,mood){
+  const k=++uid,ink='#8a4a12';let defs='',mask='',wear='',top='';
+  if(id==='bite'){defs=`<defs><mask id="bm${k}"><rect x="-10" y="-10" width="150" height="170" fill="#fff"/><circle cx="106" cy="22" r="20" fill="#000"/></mask><clipPath id="bc${k}"><path d="${BODY}"/></clipPath></defs>`;mask=` mask="url(#bm${k})"`;
+    wear=`<g clip-path="url(#bc${k})" fill="none"><circle cx="106" cy="22" r="20" stroke="${ink}" stroke-width="4"/><circle cx="106" cy="22" r="25" stroke="#c77c1f" stroke-width="4" opacity=".75"/></g>`;
+    top=`<path d="M20 50Q22 14 60 13Q80 13 87 30L85 41Q55 29 20 52Z" fill="#d62828" stroke="#7d1010" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 49Q6 50 -2 60Q16 63 34 51Z" fill="#a51d1d" stroke="#7d1010" stroke-width="2.5" stroke-linejoin="round"/>${hz(45,14,22)}`}
+  if(id==='crisp'){wear=`<path d="M19 96Q60 108 103 96C105 108 92 119 62 120C33 122 18 110 19 96Z" fill="#1f1f1f" stroke="#000" stroke-width="2.5"/><path d="M48 99L61 111L74 99" fill="none" stroke="#d62828" stroke-width="4" stroke-linejoin="round"/><path d="M61 111V120" stroke="#d62828" stroke-width="3"/>${hz(26,100,17)}`;
+    top=`<path d="M22 50Q56 6 100 34L101 44Q60 20 25 60Z" fill="#d62828" stroke="#7d1010" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 52L4 46L12 60ZM24 56L8 70L20 70Z" fill="#d62828" stroke="#7d1010" stroke-width="2" stroke-linejoin="round"/>`}
+  if(id==='nug')top=`<path d="M27 42Q60 -8 97 38Z" fill="#d62828" stroke="#7d1010" stroke-width="3" stroke-linejoin="round"/><path d="M24 42Q61 26 100 38L100 47Q61 34 24 51Z" fill="#1f1f1f" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/><circle cx="62" cy="9" r="8" fill="#fff" stroke="#c9d6e8" stroke-width="2"/>${hz(55,28,19)}`;
+  if(id==='crunch')wear+=`<g class="shades"><path d="M33 59H20M89 59H103" stroke="#1d1d1d" stroke-width="3" stroke-linecap="round"/><rect x="33" y="52" width="27" height="19" rx="8" fill="#1d1d1d"/><rect x="62" y="52" width="27" height="19" rx="8" fill="#1d1d1d"/><path d="M58 58h6" stroke="#1d1d1d" stroke-width="3"/><path d="M38 57h9M67 57h9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/></g>`;
+  if(id==='crunch')top=`<path d="M17 44Q60 24 105 40L105 50Q60 34 17 54Z" fill="#1f1f1f" stroke="#d62828" stroke-width="2.5" stroke-linejoin="round"/><path d="M98 42l14 -6l-2 12z" fill="#d62828" stroke="#7d1010" stroke-width="2"/>${hz(55,23,18)}`;
+  return`${defs}<g stroke="${ink}" stroke-width="6" stroke-linecap="round"><path d="M46 112L43 132"/><path d="M76 112L79 132"/></g><ellipse cx="39" cy="134" rx="10" ry="5" fill="${ink}"/><ellipse cx="83" cy="134" rx="10" ry="5" fill="${ink}"/><g${mask}><path d="${BODY}" fill="#e9a23b" stroke="${ink}" stroke-width="4"/>${CRUMBS}<ellipse cx="44" cy="34" rx="15" ry="6" fill="#f8cd7a" opacity=".85" transform="rotate(-22 44 34)"/></g>${wear.replace(/<g class="shades">[\s\S]*?<\/g>/,'')}${limbs(ARMS[mood]||ARMS.idle,ink)}${face(47,75,62,61,87,1,mood)}${(wear.match(/<g class="shades">[\s\S]*?<\/g>/)||[''])[0]}${top}`;
+}
+function pipInner(mood,jar){
+  const ink='#2f5e1f';
+  const arms=mood==='happy'?[[42,66,24,44],[78,66,96,44]]:mood==='sad'?[[42,74,32,96],[78,74,88,96]]:mood==='think'?[[42,72,26,90],[78,76,66,80]]:[[42,70,26,88],[78,70,94,88]];
+  const bumps=[[48,30],[71,36],[47,100],[73,106],[60,120],[45,80],[75,84],[66,24]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#4f8a37"/>`).join('');
+  const j=jar?`<rect x="14" y="10" width="92" height="132" rx="22" fill="#c9eeb5" fill-opacity=".25" stroke="#eaf8df" stroke-width="4"/><path d="M18 84H102V124Q102 140 86 140H34Q18 140 18 124Z" fill="#9ed37c" fill-opacity=".35"/><rect x="20" y="-2" width="80" height="16" rx="5" fill="#8d99a5" stroke="#5b6670" stroke-width="3"/><path d="M28 34Q25 70 28 110" stroke="#fff" stroke-opacity=".55" stroke-width="5" fill="none" stroke-linecap="round"/>`:'';
+  return`<g stroke="${ink}" stroke-width="5" stroke-linecap="round"><path d="M52 126L50 136"/><path d="M68 126L70 136"/></g><ellipse cx="47" cy="137" rx="8" ry="4" fill="${ink}"/><ellipse cx="73" cy="137" rx="8" ry="4" fill="${ink}"/><path d="M42 24C42 4 78 4 78 24L80 116C80 134 40 134 40 116Z" fill="#6aa84f" stroke="${ink}" stroke-width="4"/>${bumps}<ellipse cx="51" cy="22" rx="5" ry="9" fill="#9ccf7c" opacity=".7"/><path d="M46 95H74V116Q74 124 60 124Q46 124 46 116Z" fill="#d62828" stroke="#7d1010" stroke-width="2"/><path d="M47 96L51 84M73 96L69 84" stroke="#d62828" stroke-width="3"/>${hz(53,98,20)}${limbs(arms,ink)}${face(51,69,52,60,72,.72,mood)}<g fill="none" stroke="#1d1d1d" stroke-width="2.6"><circle cx="51" cy="52" r="10"/><circle cx="69" cy="52" r="10"/><path d="M61 51h-2M41 50l-3-2M79 50l3-2"/></g><path d="M60 89L48 82V96ZM60 89L72 82V96Z" fill="#d62828" stroke="#7d1010" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="89" r="3.5" fill="#a51d1d"/>${j}`;
+}
+const inner=(id,mood,jar)=>id==='pip'?pipInner(mood,jar):nugInner(id,mood);
+const miniSVG=(id,mood)=>`<svg viewBox="-8 -8 136 152" aria-hidden="true">${inner(id,mood,jarred())}</svg>`;
+function charSVG(id,mood,x,foot,s,jar){if(id==='boss'){const h=250*s,w=h*160/260;return{h,sh:`<ellipse cx="${x}" cy="${foot}" rx="${(w*.42).toFixed(1)}" ry="${(h*.035).toFixed(1)}" fill="#000" opacity=".28"/>`,body:`<svg x="${(x-w/2).toFixed(1)}" y="${(foot-h*255/260).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="0 0 160 260" overflow="visible">${bossInner(mood,state.solved[5])}</svg>`}}const h=128*CH[id].w*s,w=h*136/152;return{h,sh:`<ellipse cx="${x}" cy="${foot}" rx="${(w*.36).toFixed(1)}" ry="${(h*.05).toFixed(1)}" fill="#000" opacity=".28"/>`,body:`<svg x="${(x-w/2).toFixed(1)}" y="${(foot-h*.967).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="-8 -8 136 152" overflow="visible">${inner(id,mood,jar)}</svg>`}}
+const KEY_SVG=`<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="16" r="7" fill="#f2b705" stroke="#7a5600" stroke-width="2.5"/><circle cx="10" cy="16" r="2.6" fill="#fff6cc"/><path d="M17 16H29M24 16V21M28 16V20" stroke="#7a5600" stroke-width="3" stroke-linecap="round"/></svg>`;
+const LOCK_SVG=open=>`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${open?'M10 14V9a6 6 0 0 1 11.6-2.2':'M10 14V9a6 6 0 0 1 12 0v5'}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="6" y="14" width="20" height="14" rx="3" fill="currentColor"/></svg>`;
+
+/* ---------- room backgrounds (800 x 360, floor at 318; extra wall above y=0 shows on tall screens) ---------- */
+const BIG=c=>`<rect x="-1600" y="-1600" width="4000" height="1960" fill="${c}"/>`;
+const FLOOR=(c,lip)=>`<rect x="-1600" y="318" width="4000" height="400" fill="${c}"/><rect x="-1600" y="314" width="4000" height="7" fill="${lip}"/>`;
+const FONT='font-family="Fredoka,sans-serif" font-weight="700"';
+const TICKS=Array.from({length:12},(_,i)=>`<path d="M0 -40V-33" transform="rotate(${i*30})"/>`).join('');
+const CLOCK=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="50" fill="#f7f1e3" stroke="#1d1d1d" stroke-width="8"/><g stroke="#1d1d1d" stroke-width="4" stroke-linecap="round">${TICKS}<path d="M0 4V-30"/><path d="M0 4V-20" stroke-width="7"/></g><circle r="5" fill="#c62828"/></g>`;
+const CLOUD=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><g class="drift"><ellipse rx="60" ry="26" fill="#fff"/><ellipse cx="-34" cy="6" rx="38" ry="20" fill="#fff"/><ellipse cx="38" cy="8" rx="40" ry="18" fill="#fff"/><ellipse cx="6" cy="-18" rx="36" ry="24" fill="#fff"/></g></g>`;
+const SC={
+fryer:o=>{let t='';for(let x=-400;x<=1200;x+=50)t+=`M${x} -800V318`;for(let y=-400;y<=318;y+=50)t+=`M-1600 ${y}H2400`;
+  const bub=[[598,0],[636,.7],[684,1.5],[722,.3],[756,1.1],[618,1.9]].map(([x,d],i)=>`<circle class="bub" style="animation-delay:${d}s" cx="${x}" cy="204" r="${5+i%3*2}" fill="#ffd08a"/>`).join('');
+  const gate=o.done?`<rect x="22" y="96" width="160" height="222" fill="#140b07"/><polygon points="182,96 226,114 226,300 182,318" fill="#6e767e" stroke="#3f454b" stroke-width="5" stroke-linejoin="round"/>`:`<rect x="22" y="96" width="160" height="222" rx="10" fill="#6e767e" stroke="#3f454b" stroke-width="6"/>${[48,80,112,144].map(x=>`<rect x="${x}" y="108" width="12" height="198" rx="5" fill="#4a5157"/>`).join('')}<rect x="22" y="190" width="160" height="14" fill="#4a5157"/>`;
+  return`<defs><radialGradient id="fg"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient></defs>${BIG('#3a2119')}<path d="${t}" stroke="#2b1711" stroke-width="3"/><circle cx="672" cy="250" r="300" fill="url(#fg)"/>${CLOCK(140,-150)}<rect x="720" y="-400" width="46" height="400" fill="#6f7880"/><path d="M548 70L798 70L766 -4L580 -4Z" fill="#8e979f" stroke="#5f676e" stroke-width="5" stroke-linejoin="round"/><g transform="translate(585 -170) rotate(4)"><rect x="-86" y="-62" width="172" height="124" fill="#ffe66d" stroke="#d4b100" stroke-width="2"/><rect x="-26" y="-72" width="52" height="18" fill="#eef3f6" opacity=".85"/><text y="-30" text-anchor="middle" font-size="19" fill="#3a2a00" ${FONT}>NUGGETS:</text><text y="-4" text-anchor="middle" font-size="19" fill="#3a2a00" ${FONT}>FRY AT 6:00 AM</text><text y="22" text-anchor="middle" font-size="19" fill="#c62828" ${FONT}>SHARP!</text><text y="48" text-anchor="middle" font-size="14" fill="#3a2a00" ${FONT}>— Dr. Deep Fry</text></g><path d="M330 -50H440" stroke="#9aa3ab" stroke-width="8" stroke-linecap="round"/><path d="M350 -50V20" stroke="#c9d1d8" stroke-width="6"/><path d="M332 20a18 16 0 0 0 36 0z" fill="#c9d1d8"/><path d="M395 -50V0" stroke="#5c3a26" stroke-width="7"/><rect x="381" y="0" width="28" height="34" rx="4" fill="#c9d1d8"/><path d="M430 -50V-14" stroke="#5c3a26" stroke-width="7"/><path d="M430 -14c-14 10-14 44 0 50c14-6 14-40 0-50M430 -14c-6 12-6 40 0 50c6-10 6-38 0-50" fill="none" stroke="#c9d1d8" stroke-width="3"/>${[300,470].map(x=>`<path d="M${x} -800V36" stroke="#1d1d1d" stroke-width="4"/><polygon points="${x-30},70 ${x+30},70 ${x+120},318 ${x-120},318" fill="url(#lg)"/><path d="M${x-38} 72Q${x} 22 ${x+38} 72Z" fill="#2b2b2b"/><ellipse cx="${x}" cy="72" rx="24" ry="6" fill="#ffe29a"/>`).join('')}${gate}<rect x="34" y="60" width="136" height="28" rx="6" fill="#ffc93c" stroke="#3f2a00" stroke-width="3"/><text x="102" y="80" text-anchor="middle" font-size="16" fill="#3f2a00" ${FONT}>FRYER GATE</text><path d="M612 190L570 110" stroke="#5f676e" stroke-width="9" stroke-linecap="round"/><rect x="560" y="196" width="226" height="122" rx="12" fill="#a7b0b8" stroke="#5f676e" stroke-width="6"/><rect x="576" y="188" width="194" height="26" rx="10" fill="#f08a1c"/>${bub}<rect x="590" y="236" width="166" height="12" rx="6" fill="#7f8890"/><text x="673" y="292" text-anchor="middle" font-size="22" fill="#4a5157" ${FONT}>FRYER</text>${FLOOR('#5c3a26','#7d5236')}`},
+spice:o=>{let p='';for(let x=-384;x<=1200;x+=64)p+=`M${x} -800V318`;const cols=['#c0392b','#2e8b57','#e1a91a','#8b4513','#f4efe6','#d35400','#6b8e23','#a0522d'];let j='';
+  const SH=[-170,-76,18,112,206];SH.forEach((y,si)=>{const s=si%2;for(let i=0;i<9;i++){const x=24+i*86+s*40;if(x>740)continue;const h=42+(i*7+si*5)%3*9,c=cols[(i*3+si*5)%8];j+=`<rect x="${x}" y="${y-h}" width="42" height="${h}" rx="9" fill="${c}" stroke="#3b1f0b" stroke-width="3"/><rect x="${x+5}" y="${y-h-11}" width="32" height="13" rx="3" fill="#3b2a20"/><rect x="${x+9}" y="${y-h+14}" width="24" height="14" rx="3" fill="#fff8e7" opacity=".9"/>`}});
+  return`${BIG('#8a5530')}<path d="${p}" stroke="#74451f" stroke-width="3"/>${SH.map(y=>`<rect x="-1600" y="${y}" width="4000" height="14" fill="#5a3416"/><rect x="-1600" y="${y+14}" width="4000" height="6" fill="#3e230d" opacity=".45"/>`).join('')}${j}<path d="M640 250h40v-12l26 22-26 22v-12h-40z" fill="#6aa84f" stroke="#2f5e1f" stroke-width="3" stroke-linejoin="round" opacity=".9"/>${FLOOR('#e3cfa8','#c9b084')}`},
+belt:o=>{let s='',s2='',bx='';for(let x=-1600;x<=2400;x+=40){s+=`<rect x="${x}" y="300" width="18" height="36" fill="#3d4650"/>`;s2+=`<rect x="${x}" y="-42" width="18" height="22" fill="#3d4650"/>`}for(let x=-1200;x<=2100;x+=300)bx+=`<rect x="${x}" y="-80" width="46" height="36" fill="#c58b4c" stroke="#6b4320" stroke-width="3"/><rect x="${x+17}" y="-80" width="12" height="36" fill="#ecd3a0"/>`;const sp=o.done?'':'spin',stp=o.done?' stop':'';
+  return`<defs><linearGradient id="b3" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="360"><stop offset="0" stop-color="#2f6585"/><stop offset="1" stop-color="#13283a"/></linearGradient></defs><rect x="-1600" y="-1600" width="4000" height="1960" fill="url(#b3)"/><rect x="-1600" y="-230" width="4000" height="18" fill="#3b6f8f"/>${[90,720].map(x=>`<rect x="${x}" y="-400" width="18" height="460" fill="#335f7b"/>`).join('')}<g transform="translate(400 -150)"><rect x="-160" y="-34" width="320" height="68" rx="8" fill="#ffcf2e" stroke="#1d1d1d" stroke-width="5"/><text y="10" text-anchor="middle" font-size="26" fill="#1d1d1d" ${FONT}>CAUTION: FAST BELTS</text></g><rect x="-1600" y="-46" width="4000" height="28" fill="#20262c"/><g class="belt rev${stp}">${s2}</g><rect x="-1600" y="-50" width="4000" height="6" fill="#9aa7b1"/><rect x="-1600" y="-20" width="4000" height="6" fill="#9aa7b1"/><g class="ride${stp}">${bx}</g><rect x="-1600" y="46" width="4000" height="20" fill="#3b6f8f"/><rect x="-1600" y="96" width="1980" height="12" fill="#335f7b"/>${[60,220,380,540,700].map(x=>`<rect x="${x}" y="40" width="16" height="32" rx="3" fill="#5c8fae"/>`).join('')}<g class="${sp}"><circle cx="150" cy="190" r="48" fill="none" stroke="#7fa6bd" stroke-width="16" stroke-dasharray="13 9"/><circle cx="150" cy="190" r="32" fill="#5b829a"/><circle cx="150" cy="190" r="9" fill="#24445a"/></g><g class="${sp} rev"><circle cx="672" cy="150" r="38" fill="none" stroke="#7fa6bd" stroke-width="14" stroke-dasharray="11 8"/><circle cx="672" cy="150" r="24" fill="#5b829a"/><circle cx="672" cy="150" r="7" fill="#24445a"/></g><path d="M560 206h60v-18l40 30-40 30v-18h-60z" fill="#6aa84f" stroke="#2f5e1f" stroke-width="4" stroke-linejoin="round"/><rect x="-1600" y="296" width="4000" height="44" fill="#20262c"/><g class="belt${stp}">${s}</g><rect x="-1600" y="292" width="4000" height="8" fill="#9aa7b1"/><rect x="-1600" y="336" width="4000" height="8" fill="#9aa7b1"/><rect x="-1600" y="344" width="4000" height="400" fill="#0f1a22"/>`},
+pantry:o=>{const bx=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="#6b4320" stroke-width="3"/><rect x="${x+w/2-6}" y="${y}" width="12" height="${h}" fill="#ecd3a0" opacity=".85"/>`;
+  const can=(x,y,c)=>`<rect x="${x}" y="${y-50}" width="40" height="50" fill="${c}" stroke="#555" stroke-width="2"/><ellipse cx="${x+20}" cy="${y-50}" rx="20" ry="5" fill="#d9d9d9" stroke="#555" stroke-width="2"/><rect x="${x}" y="${y-38}" width="40" height="18" fill="#fff" opacity=".7"/>`;
+  const vault=o.done?`<circle r="118" fill="#5b6670"/><circle r="100" fill="#0e1216"/><rect x="-24" y="10" width="48" height="66" rx="12" fill="#8fcf6a" opacity=".9"/><rect x="-18" y="2" width="36" height="12" rx="3" fill="#8d99a5"/><ellipse cx="150" cy="0" rx="30" ry="104" fill="#8e9aa5" stroke="#5b6670" stroke-width="6"/>`:`<circle r="118" fill="#5b6670"/><circle r="104" fill="#8e9aa5" stroke="#6b7680" stroke-width="6"/><circle r="72" fill="#a9b4be"/>${Array.from({length:12},(_,i)=>`<circle cx="${(90*Math.cos(i*Math.PI/6)).toFixed(1)}" cy="${(90*Math.sin(i*Math.PI/6)).toFixed(1)}" r="4" fill="#6b7680"/>`).join('')}<g stroke="#5b6670" stroke-width="10" stroke-linecap="round">${[0,60,120].map(a=>`<path d="M0 -58V58" transform="rotate(${a})"/>`).join('')}<circle r="58" fill="none"/></g><circle r="15" fill="#5b6670"/>`;
+  return`${BIG('#c49a63')}${[-150,-40].map(y=>`<rect x="-1600" y="${y}" width="1930" height="12" fill="#6b4320"/><rect x="470" y="${y}" width="1930" height="12" fill="#6b4320"/>`).join('')}${[[30,'#c0392b'],[80,'#2e86c1'],[130,'#27ae60'],[180,'#c0392b'],[230,'#f39c12'],[520,'#8e44ad'],[570,'#27ae60'],[620,'#2e86c1'],[670,'#f39c12'],[720,'#c0392b']].map(([x,c])=>can(x,-150,c)).join('')}${bx(24,-116,96,76,'#c58b4c')}${bx(130,-100,70,60,'#d49b5a')}${bx(210,-124,100,84,'#b97c3e')}${bx(500,-110,90,70,'#d49b5a')}${bx(600,-122,104,82,'#c58b4c')}<path d="M400 -800V-150" stroke="#3b2a1a" stroke-width="4"/><circle cx="400" cy="-124" r="70" fill="#fff4c2" opacity=".3"/><path d="M388 -152h24v14h-24z" fill="#555"/><circle cx="400" cy="-122" r="16" fill="#fff4c2"/><rect x="-1600" y="150" width="2060" height="12" fill="#6b4320"/>${bx(16,62,92,88,'#c58b4c')}${bx(118,86,70,64,'#d49b5a')}${bx(198,46,112,104,'#b97c3e')}${bx(320,94,84,56,'#c58b4c')}${bx(6,226,124,92,'#b97c3e')}<g transform="translate(646 200)">${vault}</g>${FLOOR('#7a5230','#8e6440')}`},
+brine:o=>{const jar=(x,y=160)=>`<rect x="${x}" y="${y-58}" width="42" height="58" rx="10" fill="#a9dc8a" fill-opacity=".45" stroke="#d9f2c9" stroke-width="3"/><rect x="${x+13}" y="${y-50}" width="16" height="44" rx="8" fill="#4f8a37"/><rect x="${x+5}" y="${y-68}" width="32" height="12" rx="3" fill="#7d8892"/>`;
+  const bub=[[110,0],[240,1],[380,.5],[520,1.6],[660,.8],[770,2.2]].map(([x,d])=>`<circle class="bub up" style="animation-delay:${d}s" cx="${x}" cy="300" r="6" fill="#c8f5b0" opacity=".6"/>`).join('');
+  return`<defs><radialGradient id="g5"><stop offset="0" stop-color="#4caf50" stop-opacity=".55"/><stop offset="1" stop-color="#4caf50" stop-opacity="0"/></radialGradient></defs>${BIG('#0f2a17')}<circle cx="400" cy="150" r="380" fill="url(#g5)"/><circle cx="400" cy="190" r="200" fill="none" stroke="#5b6670" stroke-width="22" opacity=".45"/><rect x="-1600" y="160" width="1860" height="10" fill="#2b1d12"/><rect x="540" y="160" width="1860" height="10" fill="#2b1d12"/>${[30,90,150,560,620,680,740].map(x=>jar(x)).join('')}<rect x="-1600" y="-90" width="1860" height="10" fill="#2b1d12"/><rect x="540" y="-90" width="1860" height="10" fill="#2b1d12"/>${[30,90,150,560,620,680,740].map(x=>jar(x,-90)).join('')}<g transform="translate(400 -190)"><rect x="-120" y="-30" width="240" height="60" rx="10" fill="#8e9aa5" stroke="#5b6670" stroke-width="5"/><text y="10" text-anchor="middle" font-size="26" fill="#1e2a22" ${FONT}>PICKLE VAULT</text></g>${bub}${FLOOR('#2d3a33','#4b5d52')}`},
+sauce:o=>{const st=(x,y,s)=>`<path class="tw" style="animation-delay:${(x%7)/3}s" d="M${x} ${y-s}Q${x} ${y} ${x+s} ${y}Q${x} ${y} ${x} ${y+s}Q${x} ${y} ${x-s} ${y}Q${x} ${y} ${x} ${y-s}Z" fill="#fff8d0"/>`;
+  const door=o.done?`<path d="M30 318V140Q30 70 110 70Q190 70 190 140V318Z" fill="#fff4c2" stroke="#4a2208" stroke-width="6"/><path d="M190 318V140L236 120V300Z" fill="#7a3e12" stroke="#4a2208" stroke-width="5" stroke-linejoin="round"/>`:`<path d="M30 318V140Q30 70 110 70Q190 70 190 140V318Z" fill="#7a3e12" stroke="#4a2208" stroke-width="6"/><path d="M76 112L86 88L100 106L110 82L120 106L134 88L144 112Z" fill="#ffd23f" stroke="#7a4a00" stroke-width="3" stroke-linejoin="round"/><path d="M150 196h30l-5 26h-20z" fill="#ffd23f" stroke="#7a4a00" stroke-width="3" stroke-linejoin="round"/>`;
+  return`<defs><linearGradient id="b6" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="330"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#f6b700"/></linearGradient><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb2a0"/><stop offset="1" stop-color="#ffe7a8"/></linearGradient></defs><rect x="-1600" y="-1600" width="4000" height="1960" fill="url(#b6)"/><g transform="translate(400 -170)"><path d="M-180 -38H180L158 0L180 38H-180L-158 0Z" fill="#b5651d" stroke="#6b3a00" stroke-width="5" stroke-linejoin="round"/><text y="11" text-anchor="middle" font-size="32" fill="#fff4c2" ${FONT}>THE SAUCE LAB</text></g><path d="M210 -70H590" stroke="#8a4b0f" stroke-width="8" stroke-linecap="round"/>${[[250,24],[330,30],[420,22],[505,28],[570,20]].map(([x,r])=>`<path d="M${x} -70V${-26-r}" stroke="#8a4b0f" stroke-width="4"/><circle cx="${x}" cy="-26" r="${r}" fill="#d98a4a" stroke="#8a4b0f" stroke-width="4"/><circle cx="${x}" cy="-26" r="${r-9}" fill="#b8692c"/>`).join('')}<rect x="600" y="40" width="160" height="112" rx="8" fill="url(#dawn)"/><circle cx="716" cy="118" r="20" fill="#fff3b0"/><rect x="600" y="40" width="160" height="112" rx="8" fill="none" stroke="#8a4b0f" stroke-width="8"/><path d="M680 40V152M600 96H760" stroke="#8a4b0f" stroke-width="6"/>${door}<text x="110" y="60" text-anchor="middle" font-size="15" fill="#6b3a00" ${FONT}>SAUCE CROWN</text><path d="M300 170Q400 270 500 170Z" fill="#e9eef2" stroke="#9aa5ae" stroke-width="5" stroke-linejoin="round"/><ellipse cx="400" cy="170" rx="100" ry="20" fill="#f5c400" stroke="#9aa5ae" stroke-width="5"/><path d="M345 170Q400 152 455 170" stroke="#ffe680" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M470 96L432 164" stroke="#7b7f84" stroke-width="6" stroke-linecap="round"/><ellipse cx="438" cy="152" rx="10" ry="18" transform="rotate(30 438 152)" fill="none" stroke="#7b7f84" stroke-width="3"/>${st(250,110,12)}${st(540,90,9)}${st(560,220,10)}${st(270,230,8)}${st(380,70,10)}${FLOOR('#b5651d','#d4873a')}`},
+garden:o=>{const rays=Array.from({length:12},(_,i)=>`<path d="M0 -52V-70" transform="rotate(${i*30})"/>`).join('');
+  return`<defs><linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-400" x2="0" y2="300"><stop offset="0" stop-color="#6fbef0"/><stop offset=".75" stop-color="#bfe6ff"/><stop offset="1" stop-color="#ffe3a3"/></linearGradient><pattern id="chk" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fff"/><rect width="10" height="10" fill="#e63946"/><rect x="10" y="10" width="10" height="10" fill="#e63946"/></pattern></defs><rect x="-1600" y="-1600" width="4000" height="1960" fill="url(#sky)"/>${CLOUD(200,-160,1)}${CLOUD(540,-70,.8)}${CLOUD(-150,-50,.9)}${CLOUD(930,-150,1)}${CLOUD(330,20,.6)}<g stroke="#2b3a4a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M300 -100q10 -10 20 0q10 -10 20 0"/><path d="M360 -130q8 -8 16 0q8 -8 16 0"/><path d="M450 -90q7 -7 14 0q7 -7 14 0"/></g><g transform="translate(650 92)"><g class="spin" stroke="#ffd23f" stroke-width="7" stroke-linecap="round">${rays}</g><circle r="40" fill="#ffd23f"/></g><path d="M-1600 260Q-200 200 200 236Q450 170 820 224Q1400 200 2400 230V700H-1600Z" fill="#8fd17a"/><path d="M-1600 290Q300 250 560 280Q800 262 2400 270V700H-1600Z" fill="#5fb14f"/><rect x="88" y="150" width="28" height="150" fill="#7a4a26"/><circle cx="74" cy="140" r="52" fill="#3f9a4a"/><circle cx="132" cy="124" r="54" fill="#4caf50"/><circle cx="100" cy="82" r="46" fill="#43a047"/>${[[60,120],[120,96],[150,140],[96,70],[40,160]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#e53935"/>`).join('')}<rect x="590" y="226" width="180" height="22" fill="url(#chk)" stroke="#b71c1c" stroke-width="2"/><path d="M606 248V312M754 248V312" stroke="#7a4a26" stroke-width="8"/><path d="M660 226Q660 200 680 200Q700 200 700 226Z" fill="#f2b705" stroke="#a87c00" stroke-width="3"/>${FLOOR('#4f9e45','#5fb14f')}`}
+};
+const THEMES={fryer:{bg:'#2a1510',bg2:'#5a2614',hdr:'#fff3e6',acc:'#c94a17',veil:'rgba(12,5,2,.55)'},spice:{bg:'#4f2b12',bg2:'#8a4f24',hdr:'#fff6e6',acc:'#b8322a',veil:'rgba(22,10,2,.5)'},belt:{bg:'#0f2433',bg2:'#1f4a63',hdr:'#eaf7ff',acc:'#0e7f78',veil:'rgba(4,14,24,.5)'},pantry:{bg:'#5e3a1a',bg2:'#a8733e',hdr:'#fffaf0',acc:'#a85a0c',veil:'rgba(28,14,3,.45)'},brine:{bg:'#0b2414',bg2:'#25633a',hdr:'#effbe9',acc:'#2f7d22',veil:'rgba(2,14,6,.55)'},sauce:{bg:'#ffe08a',bg2:'#f39c12',hdr:'#2b1a05',acc:'#b84f0c',veil:'rgba(110,60,0,.22)'},garden:{bg:'#8fd0f5',bg2:'#ffe3a3',hdr:'#16300f',acc:'#2e7d32',veil:'rgba(255,255,255,.08)'}};
+
+/* ---------- props for the problem scenes ---------- */
+const TAG=(x,y,t,o={})=>{const fs=o.fs||20,w=Math.round(String(t).length*fs*.58+24),h=fs+14;return`<g transform="translate(${x} ${y})${o.rot?` rotate(${o.rot})`:''}"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${(h/2.3).toFixed(1)}" fill="${o.bg||'#fffaf1'}" stroke="${o.st||'#24170e'}" stroke-width="3"/><text y="${(fs*.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" fill="${o.fg||'#24170e'}" ${FONT}>${esc(t)}</text></g>`};
+const TENDER=(x,y,r)=>`<rect x="${x-17}" y="${y-6}" width="34" height="12" rx="6" fill="#e9a23b" stroke="#8a4a12" stroke-width="2.5" transform="rotate(${r} ${x} ${y})"/>`;
+const PILE=(cx,rows)=>{let s='';rows.forEach((n,ri)=>{for(let i=0;i<n;i++)s+=TENDER(cx+(i-(n-1)/2)*30,312-ri*13,(i*37+ri*21)%40-20)});return s};
+const ICE=(x,y)=>`<rect x="${x-13}" y="${y-26}" width="26" height="26" rx="5" fill="#cdeeff" stroke="#6aa9d6" stroke-width="2.5"/><ellipse cx="${x}" cy="${y-13}" rx="7.5" ry="6" fill="#e9a23b" opacity=".85"/>`;
+const BUCKET=x=>`<path d="M${x-18} 282h36l-5 36h-26z" fill="#9aa3ab" stroke="#4a5157" stroke-width="3" stroke-linejoin="round"/><path d="M${x-18} 282q18 -22 36 0" fill="none" stroke="#4a5157" stroke-width="3"/><ellipse cx="${x}" cy="283" rx="17" ry="4" fill="#c27a12"/>`;
+const DROP=(x,y,d)=>`<path class="drip" style="animation-delay:${d}s" d="M${x} ${y}q5 8 0 11q-5 -3 0 -11z" fill="#f0a020"/>`;
+const BOWL=(x,w,fill)=>`<path d="M${x-w/2} 262Q${x-w/2+8} 318 ${x} 318Q${x+w/2-8} 318 ${x+w/2} 262Z" fill="#e9eef2" stroke="#7b8790" stroke-width="4" stroke-linejoin="round"/><ellipse cx="${x}" cy="262" rx="${w/2}" ry="11" fill="${fill}" stroke="#7b8790" stroke-width="4"/>`;
+const CUP=(x,fill)=>`<path d="M${x+22} 268q18 0 18 16t-18 16" fill="none" stroke="#5b7f99" stroke-width="5"/><path d="M${x-24} 258h48l-4 60h-40z" fill="#dff1ff" fill-opacity=".85" stroke="#5b7f99" stroke-width="3" stroke-linejoin="round"/><path d="M${x-21} 286h42l-2 30h-38z" fill="${fill}"/><path d="M${x-16} 272h10M${x-16} 286h10M${x-16} 300h10" stroke="#5b7f99" stroke-width="2"/>`;
+const SCOOP=(x,c)=>`<path d="M${x+20} 300l34 -12" stroke="#5f676e" stroke-width="6" stroke-linecap="round"/><path d="M${x-24} 300a24 14 0 0 0 48 0z" fill="#c9d1d8" stroke="#5f676e" stroke-width="3"/><path d="M${x-20} 300q20 -18 40 0z" fill="${c}" stroke="#5a3a10" stroke-width="1.5"/>`;
+const PRISM=(x,y,w,h,d,c,ct,cs,st='#4a2c14')=>{const dx=d*.7,dy=-d*.5;return`<path d="M${x} ${y}h${w}v${-h}h${-w}z" fill="${c}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/><path d="M${x} ${y-h}l${dx} ${dy}h${w}l${-dx} ${-dy}z" fill="${ct}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/><path d="M${x+w} ${y}l${dx} ${dy}v${-h}l${-dx} ${-dy}z" fill="${cs}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/>`};
+const OPENBOX=(x,y,w,h,d,c,cs)=>{const dx=d*.7,dy=-d*.5,t=y-h;return[`<path d="M${x+dx} ${t+dy}l-14 -30h${w}l14 30z" fill="${cs}" stroke="#4a2c14" stroke-width="3" stroke-linejoin="round"/><path d="M${x} ${t}l${dx} ${dy}h${w}l${-dx} ${-dy}z" fill="#4a2c14"/>`,`<path d="M${x} ${y}h${w}v${-h}h${-w}z" fill="${c}" stroke="#4a2c14" stroke-width="3" stroke-linejoin="round"/><path d="M${x+w} ${y}l${dx} ${dy}v${-h}l${-dx} ${-dy}z" fill="${cs}" stroke="#4a2c14" stroke-width="3" stroke-linejoin="round"/><path d="M${x} ${t}l-20 26h${w}l20 -26" fill="${c}" stroke="#4a2c14" stroke-width="3" stroke-linejoin="round" opacity=".95"/><rect x="${x+w/2-7}" y="${t+26}" width="14" height="${h-26}" fill="#ecd3a0" opacity=".8"/>`]};
+const PANEL=(x,w,t,fs=21)=>`<rect x="${x+w/2-8}" y="200" width="16" height="96" fill="#4a5157"/><rect x="${x}" y="114" width="${w}" height="90" rx="10" fill="#2b3338" stroke="#9aa7b1" stroke-width="5"/><rect x="${x+10}" y="124" width="${w-20}" height="50" rx="6" fill="#0d2b1d"/><text x="${x+w/2}" y="157" text-anchor="middle" font-size="${fs}" fill="#7dffb0" ${FONT}>${esc(t)}</text>${[0,1,2].map(i=>`<circle cx="${x+w/2-24+i*24}" cy="189" r="7" fill="${['#e63946','#f2b705','#3ddc84'][i]}"/>`).join('')}`;
+const SPEED=(x,y)=>`<g class="spd" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M${x} ${y}h-46"/><path d="M${x-10} ${y+22}h-56"/><path d="M${x} ${y+44}h-40"/></g>`;
+const MINI=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="7.5" fill="#e9a23b" stroke="#8a4a12" stroke-width="2"/>`;
+const MOPBOT=x=>`<g class="patrol"><path d="M${x+30} 230L${x+70} 318" stroke="#7a4a26" stroke-width="6"/><path d="M${x+52} 318q18 -16 36 0z" fill="#d9d9d9" stroke="#8d8d8d" stroke-width="2"/><rect x="${x-34}" y="238" width="70" height="62" rx="16" fill="#b9c3cc" stroke="#5b6670" stroke-width="4"/><rect x="${x-24}" y="252" width="50" height="18" rx="9" fill="#1d2a33"/><circle cx="${x-10}" cy="261" r="4" fill="#4dd9ff"/><circle cx="${x+12}" cy="261" r="4" fill="#4dd9ff"/><circle cx="${x-18}" cy="306" r="11" fill="#3f454b"/><circle cx="${x+20}" cy="306" r="11" fill="#3f454b"/><path d="M${x} 238V222" stroke="#5b6670" stroke-width="4"/><circle cx="${x}" cy="218" r="6" fill="#e63946"/></g>`;
+const BOTTLE=(x,y,rot,c,label)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-15" y="-32" width="30" height="58" rx="8" fill="${c}" stroke="#4a3b10" stroke-width="3"/><rect x="-6" y="-46" width="12" height="16" rx="3" fill="${c}" stroke="#4a3b10" stroke-width="3"/><rect x="-13" y="-12" width="26" height="18" rx="3" fill="#fff"/><text y="2" text-anchor="middle" font-size="8.5" fill="#4a3b10" ${FONT}>${label}</text></g>`;
+const PADLOCK=(x,y)=>`<path d="M${x-10} ${y}v-10a10 10 0 0 1 20 0v10" fill="none" stroke="#7a5600" stroke-width="5"/><rect x="${x-15}" y="${y}" width="30" height="24" rx="5" fill="#f2b705" stroke="#7a5600" stroke-width="3"/><circle cx="${x}" cy="${y+11}" r="3.5" fill="#7a5600"/>`;
+const JUG=(x,y,c)=>`<path d="M${x-9} ${y}v-20q0 -6 5 -8v-5h8v5q5 2 5 8v20z" fill="${c}" stroke="#4a3b10" stroke-width="2"/>`;
+const ANT=(x,y)=>`<g fill="#2b1a0e"><circle cx="${x-7}" cy="${y}" r="4"/><circle cx="${x}" cy="${y-1}" r="3.5"/><circle cx="${x+7}" cy="${y-3}" r="4.5"/></g><path d="M${x-6} ${y+3}l-3 6M${x} ${y+2}v7M${x+6} ${y}l3 7M${x+10} ${y-6}l4 -6" stroke="#2b1a0e" stroke-width="1.6"/>`;
+const LADY=(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="#e63946" stroke="#2b1a0e" stroke-width="1.5"/><circle cx="${x+7}" cy="${y-2}" r="4" fill="#2b1a0e"/><path d="M${x-8} ${y}h14" stroke="#2b1a0e" stroke-width="1.2"/><circle cx="${x-3}" cy="${y-4}" r="1.6" fill="#2b1a0e"/><circle cx="${x-3}" cy="${y+4}" r="1.6" fill="#2b1a0e"/>`;
+const SNAIL=(x,y)=>`<path d="M${x-16} ${y+6}h30q4 0 4 -4" fill="none" stroke="#c9a26b" stroke-width="5" stroke-linecap="round"/><circle cx="${x-4}" cy="${y-4}" r="10" fill="#d98a4a" stroke="#7a4a26" stroke-width="2"/><path d="M${x-4} ${y-4}m-5 0a5 5 0 1 0 5 -5" fill="none" stroke="#7a4a26" stroke-width="1.6"/><path d="M${x+16} ${y}l3 -9M${x+16} ${y}l7 -6" stroke="#7a4a26" stroke-width="1.6"/>`;
+const DIPCUP=(x,y)=>`<path d="M${x-8} ${y-10}h16l-3 10h-10z" fill="#fff" stroke="#8a6b2a" stroke-width="1.5"/><ellipse cx="${x}" cy="${y-10}" rx="8" ry="2.5" fill="#f5c400"/>`;
+const TH=t=>(t/1000).toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
+const CRATE=(x,y,c)=>`<rect x="${x}" y="${y-17}" width="17" height="17" fill="${c}" stroke="#4a2c14" stroke-width="2"/><path d="M${x+3} ${y-14}l11 11M${x+14} ${y-14}l-11 11" stroke="#4a2c14" stroke-width="1.2" opacity=".45"/>`;
+const FIG=(x0,k,d,b)=>{let s='';for(let i=0;i<b;i++)s+=CRATE(x0,318-i*18,'#f2b705');for(let j=0;j<k;j++)for(let i=0;i<d;i++)s+=CRATE(x0+18*(j+1),318-i*18,'#c58b4c');return s};
+const BOARD=(t,inner)=>`<rect x="20" y="10" width="400" height="96" rx="12" fill="#2b3338" stroke="#b5651d" stroke-width="6"/><text x="220" y="34" text-anchor="middle" font-size="15" fill="#ffcf2e" ${FONT}>${t}</text>${inner}`;
+const HAT=(x,y)=>`<g transform="translate(${x} ${y}) rotate(-18)"><path d="M-30 -10Q-42 -34 -22 -38Q-18 -56 0 -52Q18 -58 24 -38Q44 -36 30 -10Z" fill="#fff" stroke="#9aa5ae" stroke-width="3" stroke-linejoin="round"/><rect x="-30" y="-14" width="60" height="12" rx="3" fill="#fff" stroke="#9aa5ae" stroke-width="3"/><circle cx="-12" cy="-8" r="6" fill="#ff9a3c" stroke="#3f454b" stroke-width="2.5"/><circle cx="12" cy="-8" r="6" fill="#ff9a3c" stroke="#3f454b" stroke-width="2.5"/></g>`;
+const PANTRY_BACK=`<rect x="624" y="88" width="174" height="230" fill="#6b4320"/><rect x="634" y="98" width="154" height="220" fill="#1a1209"/><rect x="646" y="150" width="130" height="8" fill="#3a2614"/><rect x="646" y="220" width="130" height="8" fill="#3a2614"/><rect x="660" y="122" width="34" height="28" fill="#4a3018"/><rect x="726" y="192" width="40" height="28" fill="#4a3018"/><rect x="650" y="56" width="124" height="28" rx="5" fill="#ffc93c" stroke="#3f2a00" stroke-width="3"/><text x="712" y="76" text-anchor="middle" font-size="17" fill="#3f2a00" ${FONT}>PANTRY</text>`;
+const PANTRY_DOOR=`<g class="dpanel"><rect x="634" y="98" width="154" height="220" fill="#9a6330" stroke="#4a2c14" stroke-width="4"/><path d="M634 160H788M634 220H788M634 280H788" stroke="#7a4a20" stroke-width="3"/><circle cx="652" cy="214" r="7" fill="#f2b705" stroke="#7a5600" stroke-width="2"/></g>`;
+const BOSSPOS=sp=>{const crew=['crisp','nug','pip','crunch','bite'],pos={boss:[652,318,1]};if(!sp){crew.forEach((id,i)=>pos[id]=[[70,165,262,360,465][i],318,.92]);return pos}crew.filter(i=>i!==sp).forEach((id,i)=>pos[id]=[[66,158,250,345][i],318,.9]);pos[sp]=[466,318,.96];return pos};
+const TAUNT=['Ha! That answer is half-baked!','Wrong! My fryer is getting HOTTER!','Muahaha! Try again, crispy!','Not even close, little nuggets!'];
+const OUCH=['OUCH! Not the dill!','Gah! It\u2019s in my mustache!','Nooo! My clean lab coat!'];
+function bossInner(mood,spl){
+  const sk='#f2c29b',ol='#4a2c14',ey=mood==='hit'?'<path d="M66 78l8 8M74 78l-8 8M86 78l8 8M94 78l-8 8" stroke="#1d1d1d" stroke-width="3" stroke-linecap="round"/>':mood==='laugh'?'<path d="M64 84q6 -7 12 0M84 84q6 -7 12 0" stroke="#1d1d1d" stroke-width="3" fill="none" stroke-linecap="round"/>':'<circle cx="70" cy="82" r="3.6" fill="#1d1d1d"/><circle cx="90" cy="82" r="3.6" fill="#1d1d1d"/>';
+  const mo=mood==='laugh'?'<path d="M69 106Q80 120 91 106Z" fill="#5a1e0e"/>':mood==='hit'?'<ellipse cx="80" cy="110" rx="5" ry="4.5" fill="#5a1e0e"/>':'<path d="M71 109Q80 104 89 109" stroke="#3a2412" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  const br=mood==='hit'?'<path d="M62 72L76 70M98 72L84 70" stroke="#3a2412" stroke-width="4" stroke-linecap="round"/>':'<path d="M62 69L76 76M98 69L84 76" stroke="#3a2412" stroke-width="4" stroke-linecap="round"/>';
+  const splats=[[70,142],[102,172],[52,192]].slice(0,spl).map(([x,y])=>`<g fill="#f5c400" stroke="#a87c00" stroke-width="1.5"><circle cx="${x}" cy="${y}" r="9"/><circle cx="${x+9}" cy="${y-7}" r="4"/><circle cx="${x-8}" cy="${y+8}" r="3.5"/></g>`).join('');
+  return`<g stroke="#2b2b2b" stroke-width="16" stroke-linecap="round"><path d="M64 205V244"/><path d="M96 205V244"/></g><ellipse cx="58" cy="250" rx="16" ry="7" fill="#1d1d1d"/><ellipse cx="102" cy="250" rx="16" ry="7" fill="#1d1d1d"/><path d="M38 114Q80 98 122 114L134 214Q80 226 26 214Z" fill="#f4f6f8" stroke="#5b6670" stroke-width="3" stroke-linejoin="round"/><path d="M60 124H100V210Q80 216 60 210Z" fill="#3f454b"/><ellipse cx="72" cy="168" rx="5" ry="3" fill="#c27a12" opacity=".7"/><ellipse cx="90" cy="194" rx="4" ry="2.5" fill="#c27a12" opacity=".7"/><text x="80" y="150" text-anchor="middle" font-size="15" fill="#ff7a1a" font-family="Fredoka,sans-serif" font-weight="700">DF</text>${splats}<path d="M42 120Q26 146 22 172" stroke="#5b6670" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M42 120Q26 146 22 172" stroke="#f4f6f8" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="22" cy="177" r="8" fill="${sk}" stroke="${ol}" stroke-width="2"/><path d="M118 120Q140 100 146 72" stroke="#5b6670" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M118 120Q140 100 146 72" stroke="#f4f6f8" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M146 66L152 48" stroke="#5f676e" stroke-width="5" stroke-linecap="round"/><g transform="translate(140 14)"><rect x="0" y="0" width="48" height="34" rx="5" fill="#2b2f33" fill-opacity=".25" stroke="#7f8890" stroke-width="4"/><path d="M12 0v34M24 0v34M36 0v34M0 12h48M0 23h48" stroke="#9aa3ab" stroke-width="2"/></g><circle cx="146" cy="68" r="8" fill="${sk}" stroke="${ol}" stroke-width="2"/><circle cx="50" cy="84" r="6" fill="${sk}" stroke="${ol}" stroke-width="2"/><circle cx="110" cy="84" r="6" fill="${sk}" stroke="${ol}" stroke-width="2"/><circle cx="80" cy="82" r="30" fill="${sk}" stroke="${ol}" stroke-width="3"/><path d="M50 56Q38 30 58 26Q62 8 80 12Q98 6 104 26Q124 28 110 56Z" fill="#fff" stroke="#9aa5ae" stroke-width="3" stroke-linejoin="round"/><rect x="50" y="50" width="60" height="13" rx="3" fill="#fff" stroke="#9aa5ae" stroke-width="3"/><circle cx="68" cy="56" r="9" fill="#ff9a3c" stroke="#3f454b" stroke-width="3"/><circle cx="92" cy="56" r="9" fill="#ff9a3c" stroke="#3f454b" stroke-width="3"/><circle cx="65" cy="53" r="2.5" fill="#fff"/><circle cx="89" cy="53" r="2.5" fill="#fff"/>${br}${ey}<ellipse cx="80" cy="92" rx="6" ry="5" fill="#e8a57c"/><path d="M62 99Q70 92 80 98Q90 92 98 99Q104 104 98 106Q90 101 80 104Q70 101 62 106Q56 104 62 99Z" fill="#5a3a1c"/><path d="M60 103q-8 1 -6 -6M100 103q8 1 6 -6" stroke="#5a3a1c" stroke-width="3" fill="none" stroke-linecap="round"/>${mo}${mood==='hit'?'<path d="M30 40l6 -10l4 10l10 -2l-8 8l6 8l-10 -3l-4 9l-2 -10l-10 0z" fill="#ffd23f" stroke="#a87c00" stroke-width="1.5"/>':''}`;
+}
+const SJAR=x=>`<rect x="${x-11}" y="214" width="22" height="26" rx="5" fill="#f5c400" stroke="#7a4a00" stroke-width="2.5"/><rect x="${x-9}" y="208" width="18" height="7" rx="2" fill="#b5651d"/>`;
+
+/* ---------- 3 problems per room; numbers come from each player's seed ---------- */
+const PAIRS=[[2,4],[2,3],[3,4],[2,6],[3,6],[4,8],[2,8],[2,5],[5,10],[4,6],[3,9],[2,10],[3,12],[4,12],[2,12],[6,12],[4,10],[3,5]];
+const FAMS=[[2,4,8],[3,6,12],[2,5,10],[2,3,6]];
+const rn=(n,d,L)=>d===L?`${n}/${d} already has ${L} on the bottom`:`${n}/${d} = ${n*L/d}/${L}`;
+const pair=R=>{const p=R.p(PAIRS).slice();if(R.f()<.5)p.reverse();return p};
+
+const ROOMS=[
+{key:'Brass Skillet Key',title:'The Fryer Gate',std:'Dividing whole numbers',code:'5.3.5.2, 5.3.5.3',time:'12:00 AM',theme:'fryer',
+ intro:['The basket hangs right over the fryer. Down below, the oil is warming up for the morning rush: blub... blub... BLUB.','Pepite points to a heavy metal door with three glowing number locks. A sign above it says: SORT THE KITCHEN OR STAY IN THE KITCHEN.','Every lock is a sorting job. Solve all three and the Fryer Gate opens.'],
+ introSay:['crisp','Three locks between us and freedom. Let\u2019s sort this kitchen out!'],
+ outro:['CLUNK! The Fryer Gate swings open, and four nuggets tumble out onto the cool steel counter. Behind them, the oil gives one last grumpy blub.','Bruh holds up the Brass Skillet Key. \u201cFirst key: ours!\u201d','Nug squints at the spice rack across the counter. Painted on the bottom shelf is a tiny green arrow, and it smells like pickle juice.'],
+ outroSay:['nug','A pickle-juice arrow? Who paints with pickle juice?!'],
+ qs:[
+  R=>{const S=R.i(6,12),q=R.i(12,45),rm=R.i(1,S-1),T=S*q+rm;return{who:'crunch',p:{T,S},kind:'int',ans:F(q),
+   story:`Bruh hauls out a heap of ${num(T)} loose chicken tenders. Each cooling tray holds exactly ${S} tenders, and the first lock only opens when the trays are loaded.`,
+   say:'Only FULL trays count. Half-full trays make the lock grumpy.',ask:'How many trays can be completely filled?',
+   hints:['You are splitting a big pile into equal groups. Which operation does that?',`Divide ${num(T)} by ${S}. A tray only counts if it is full, so think about what to do with any leftovers.`,`Start with a friendly fact: ${S} \u00d7 10 = ${S*10}. That leaves ${num(T-S*10)} tenders. How many more groups of ${S} fit in those?`],
+   oops:[[F(q+1),'Careful! That counts a tray that isn\u2019t completely full.'],[F(rm),'That\u2019s how many are left over. The lock wants the number of full trays.']],
+   st:()=>({pos:{crisp:[80,318,1],nug:[168,318,1],crunch:[252,318,1],bite:[650,318,1]},back:`${PILE(365,[5,4,3,2,1])}<g><path d="M455 318V180M550 318V180" stroke="#6e767e" stroke-width="8"/>${[196,232,268,304].map(y=>`<rect x="452" y="${y}" width="102" height="9" rx="3" fill="#c9d1d8" stroke="#5f676e" stroke-width="2"/>${[0,1,2].map(i=>TENDER(475+i*28,y-7,i*8-8)).join('')}`).join('')}</g>${TAG(365,226,`${num(T)} tenders`)}${TAG(503,150,`${S} per tray`)}`})}},
+  R=>{const V=R.i(12,25),q=R.i(31,99),Dr=V*q,t=Math.floor(q/10)*10,r10=Math.round(V/10)*10;return{who:'crisp',p:{Dr,V},kind:'int',ans:F(q),
+   story:`A warning screen on lock two flashes: DRAIN ${num(Dr)} DROPS OF OIL EVENLY INTO ${V} BUCKETS. Pepite grabs the drain valve on the side of the fryer.`,
+   say:'If we drain the oil, the fryer can\u2019t fry anybody. Split it fairly!',ask:'How many drops go into each bucket?',
+   hints:['Sharing evenly into buckets means dividing.',`Estimate first. ${V} is close to ${r10}. About how many groups of ${r10} fit in ${num(Dr)}?`,`Try ${V} \u00d7 ${t} = ${num(V*t)}. That leaves ${num(Dr-V*t)} drops. How many more groups of ${V} fit in those?`],oops:[],
+   st:()=>({pos:{nug:[78,318,1],crunch:[170,318,1],bite:[258,318,1],crisp:[600,318,1]},back:`<path d="M562 236H520V252" fill="none" stroke="#5f676e" stroke-width="10" stroke-linejoin="round"/><circle cx="574" cy="236" r="12" fill="#e63946" stroke="#7d1010" stroke-width="3"/>${[320,370,420,470,520].map(BUCKET).join('')}<text x="300" y="304" text-anchor="end" font-size="26" fill="#fff3e6" ${FONT}>...</text>${DROP(520,254,0)}${DROP(520,254,.55)}${TAG(420,232,`${V} buckets`)}${TAG(720,120,`${num(Dr)} drops`)}`})}},
+  R=>{const K=R.i(12,25),q=R.i(10,30),rm=R.i(1,K-1),P=K*q+rm;return{who:'nug',p:{K,P},kind:'int',ans:F(q+1),
+   story:`The last lock is a lift that carries nuggets up and over the gate. It can carry ${K} nuggets per trip. The whole freezer bag, ${num(P)} frozen nuggets, has to ride up and away from the fryer, and Nug volunteers to ride first.`,
+   say:'Nobody gets left behind by the fryer. Not even one!',ask:'How many trips does the lift need so every nugget gets out?',
+   hints:['Every nugget has to ride, even the ones that don\u2019t make a full load.',`Divide ${num(P)} by ${K}. If there is a remainder, what does that mean for the number of trips?`,`${K} \u00d7 10 = ${K*10}. First find how many FULL trips there are. Then decide what the leftover nuggets need.`],
+   oops:[[F(q),'So close! But then some nuggets get left behind near the fryer. They need a ride too!'],[F(rm),'That\u2019s how many nuggets are left after the full trips. How many trips in all?']],
+   st:()=>({pos:{crisp:[78,318,1],crunch:[168,318,1],nug:[530,244,1],bite:[700,318,1]},back:`<path d="M478 -800V246M612 -800V246" stroke="#3f454b" stroke-width="5"/><path d="M470 246v-58h150v58" fill="none" stroke="#9aa3ab" stroke-width="5"/>${[[248,318,6],[262,292,5],[276,266,4],[290,240,3]].map(([x0,y,n])=>Array.from({length:n},(_,i)=>ICE(x0+i*28,y)).join('')).join('')}${TAG(300,196,`${num(P)} frozen nuggets`)}${TAG(545,292,`${K} per trip`)}`,front:`<rect x="466" y="246" width="158" height="16" rx="3" fill="#7f8890" stroke="#3f454b" stroke-width="3"/>${ICE(590,246)}${ICE(604,222)}`})}}
+ ]},
+{key:'Thyme Bolt Key',title:'The Spice Rack',std:'Adding & subtracting fractions',code:'5.3.5.11',time:'1:00 AM',theme:'spice',
+ intro:['The spice rack towers over the counter like a city made of jars: paprika, parsley, garlic, cinnamon.','\u201cDr. Deep Fry is looking for four plain nuggets,\u201d Pepite says. \u201cSo we won\u2019t be plain. We\u2019ll be herb-crusted. Nobody fries the garnish!\u201d','Each disguise needs an exact amount of coating. Measure right and the Thyme Bolt slides open.'],
+ introSay:['bite','Herb-crusted? I was born for this look.'],
+ outro:['The Thyme Bolt slides free with a tiny sneeze: \u201cTCHOO!\u201d Four very fancy, very herby nuggets march past the salt shaker.','\u201cFollow the dill,\u201d Pepite reads again from the cinnamon jar. \u201cP must be the pickle from the legend!\u201d','At the edge of the counter, a long conveyor belt starts to hum...'],
+ outroSay:['crisp','The pickle is real. Let\u2019s go find P!'],
+ qs:[
+  R=>{const[d1,d2]=pair(R),w1=R.i(1,3),n1=R.pf(d1),w2=R.i(1,3),n2=R.pf(d2),A=F(w1*d1+n1,d1),B=F(w2*d2+n2,d2),L=lcm(d1,d2);return{who:'crisp',p:{A,B},kind:'frac',ans:fadd(A,B),
+   story:`Pepite starts the disguise. She mixes ${mix(A)} cups of oat crumbs with ${mix(B)} cups of garlic flakes in a big bowl for the base coat.`,
+   say:'Dr. Deep Fry is looking for plain nuggets. Nobody fries the garnish!',ask:'How many cups of coating is that altogether?',
+   hints:[`The fractions have different denominators (${d1} and ${d2}), so the pieces are different sizes. Can you rename them so the pieces match?`,`${L} works as a common denominator. Rename both fractions so they have ${L} on the bottom.`,`${rn(n1,d1,L)}, and ${rn(n2,d2,L)}. Add the whole numbers, add the fractions, then simplify if you can.`],
+   oops:[[F((w1+w2)*(d1+d2)+n1+n2,d1+d2),'Looks like the denominators got added. Find a common denominator instead!']],
+   st:()=>({pos:{nug:[70,318,1],crunch:[160,318,1],crisp:[620,318,1],bite:[722,318,1]},back:`${CUP(252,'#e8d2a0')}${BOWL(392,150,'#e3c27a')}${CUP(532,'#f4efe6')}${TAG(252,186,`${mix(A)} cups oats`)}${TAG(532,186,`${mix(B)} cups garlic`)}`})}},
+  R=>{const[d1,d2]=pair(R),w1=R.i(4,6),n1=R.pf(d1),w2=R.i(1,w1-2),n2=R.pf(d2),N=F(w1*d1+n1,d1),M=F(w2*d2+n2,d2),L=lcm(d1,d2),a=n1*L/d1,b=n2*L/d2;return{who:'crunch',p:{N,M},kind:'frac',ans:fsub(N,M),
+   story:`Bruh is the biggest nugget, so Bruh needs the most crumbs: ${mix(N)} cups of breadcrumbs. But the breadcrumb bag only has ${mix(M)} cups in it.`,
+   say:'I\u2019m extra crunchy. That takes extra crumbs!',ask:'How many more cups of breadcrumbs does Bruh need?',
+   hints:['\u201cHow many more\u201d is a comparing question. Subtract what Bruh has from what Bruh needs.',`Rename both fractions so they have ${L} on the bottom.`,`Now it\u2019s ${w1} ${a}/${L} \u2212 ${w2} ${b}/${L}.${a<b?` Trade 1 whole for ${L}/${L} first, because ${a}/${L} is smaller than ${b}/${L}.`:''} Simplify at the end.`],oops:[],
+   st:()=>({pos:{crisp:[70,318,1],nug:[160,318,1],bite:[250,318,1],crunch:[365,318,1]},back:`<path d="M432 318V208l10 -14h66l10 14V318Z" fill="#c9a26b" stroke="#6b4a20" stroke-width="3" stroke-linejoin="round"/><path d="M432 208h86" stroke="#6b4a20" stroke-width="3"/><text x="475" y="252" text-anchor="middle" font-size="17" fill="#5a3a10" ${FONT}>BREAD</text><text x="475" y="274" text-anchor="middle" font-size="17" fill="#5a3a10" ${FONT}>CRUMBS</text>${BOWL(630,130,'#f3ead8')}<text x="630" y="300" text-anchor="middle" font-size="30" fill="#7b8790" ${FONT}>?</text>${TAG(230,150,`Needs ${mix(N)} cups`)}${TAG(520,176,`Bag has ${mix(M)} cups`)}`})}},
+  R=>{const fr=R.p(FAMS).map(d=>[R.pf(d),d]);for(let i=2;i>0;i--){const j=R.i(0,i);[fr[i],fr[j]]=[fr[j],fr[i]]}const L=Math.max(...fr.map(f=>f[1])),t=fr.map(f=>`${f[0]}/${f[1]}`);return{who:'nug',p:{fr},kind:'frac',ans:fr.reduce((a,f)=>fadd(a,F(f[0],f[1])),F(0)),
+   story:`Scratched into the cinnamon jar is a message: \u201cFollow the dill. \u2014P.\u201d Under it is the Thyme Bolt\u2019s last puzzle: three scoops of spice, ${t[0]} cup, ${t[1]} cup, and ${t[2]} cup.`,
+   say:'Follow the dill? Who\u2019s P?! ...Okay, focus, Nug. Fractions first.',ask:'What is the total of the three scoops?',
+   hints:['Three fractions with three different denominators. Find ONE denominator that works for all of them.',`All three can be renamed with ${L} on the bottom.`,`${fr.map(f=>rn(f[0],f[1],L)).join('; ')}. Add the numerators, then simplify.`],oops:[],
+   st:()=>({pos:{nug:[212,318,1],crisp:[560,318,.92],crunch:[652,318,.92],bite:[744,318,.9]},back:`<rect x="36" y="168" width="116" height="150" rx="18" fill="#a0522d" stroke="#3b1f0b" stroke-width="4"/><rect x="44" y="150" width="100" height="22" rx="5" fill="#3b2a20"/><text x="94" y="300" text-anchor="middle" font-size="15" fill="#fff3e0" ${FONT}>CINNAMON</text><g transform="translate(94 228) rotate(-5)"><rect x="-46" y="-30" width="92" height="56" fill="#fffbe6" stroke="#c9b084" stroke-width="2"/><text y="-6" text-anchor="middle" font-size="14" fill="#2f7d22" ${FONT}>Follow the</text><text y="14" text-anchor="middle" font-size="14" fill="#2f7d22" ${FONT}>dill. \u2014P</text></g>${SCOOP(290,'#c0392b')}${SCOOP(372,'#e1a91a')}${SCOOP(454,'#8b4513')}${TAG(290,252,`${t[0]} cup`)}${TAG(372,206,`${t[1]} cup`)}${TAG(454,252,`${t[2]} cup`)}`})}}
+ ]},
+{key:'Belt Latch Key',title:'The Conveyor Maze',std:'Algebraic thinking',code:'5.3.6.1, 5.3.6.2',time:'2:00 AM',theme:'belt',
+ intro:['The only way across the kitchen is the Conveyor Maze: belts that zig, zag, and zoom toward the pantry.','Each belt has a control panel with a number sentence that is missing a piece. Make both sides of the equal sign balance, and the belt stops just long enough to hop across.','Nug peeks over the edge. The belts are moving VERY fast.'],
+ introSay:['nug','I\u2019m not scared. My crumbs are just... wiggling.'],
+ outro:['The last belt grinds to a stop. One by one, the nuggets hop off, and Bruh gives Nug a boost up the final step.','On the pantry door is another green pickle arrow, pointing inside.','\u201cP is in there,\u201d Nug whispers. \u201cAnd so is... a vault.\u201d'],
+ outroSay:['crunch','Belt Latch Key! That\u2019s three!'],
+ qs:[
+  R=>{let a,b,c,x;do{x=R.i(3,40);c=R.i(11,45);a=R.i(12,70);b=a+x-c}while(b<6||a===b||[a,b,c,x].some(v=>v%10===0));const A=D(a*10),B=D(b*10),C=D(c*10),G=D(Math.abs(a-b)*10);return{who:'nug',p:{a,b,c},kind:'dec',ans:F(x*10,100),
+   story:`Whoosh! Nug slips and lands on the first belt, which zooms toward a wall of whisks. Its control panel reads: ${A} + ? = ${B} + ${C}. Make both sides equal to stop the belt!`,
+   say:'This belt is SO fast. Quick, what\u2019s the missing number?!',ask:'What number goes where the ? is?',
+   hints:['The equal sign means both sides have the same value. What number makes the left side match the right side?',`Compare ${A} on the left with ${B} on the right. Which one is bigger, and by how much?`,a>b?`${A} is ${G} more than ${B}. So the missing number must be ${G} less than ${C}.`:`${A} is ${G} less than ${B}. So the missing number must be ${G} more than ${C}.`],
+   oops:[[F((b+c)*10,100),'That\u2019s the value of the right side. What number goes where the ? is?']],
+   st:()=>({pos:{crisp:[80,300,1],crunch:[190,300,1],nug:[322,300,1],bite:[446,300,.95]},back:`${PANEL(536,256,`${A} + ? = ${B} + ${C}`,19)}${SPEED(268,220)}`})}},
+  R=>{const[d1,d2]=pair(R),n1=R.pf(d1),n2=R.pf(d2),X=F(n1,d1),Y=F(n2,d2),S=fadd(X,Y),L=lcm(d1,d2),eq=`? + ${n2}/${d2} = ${mix(S)}`;return{who:'crisp',p:{n2,d2,S},kind:'frac',ans:X,
+   story:`Nug is safe! Now the whole crew is riding belt two. Pepite reaches its control panel, which shows a fraction number sentence: ${eq}.`,
+   say:'Balance both sides and this belt stops. Easy as pie. Fraction pie.',ask:'What fraction goes where the ? is?',
+   hints:[`Think: what number plus ${n2}/${d2} makes ${mix(S)}? Subtracting undoes adding.`,`Rename both fractions so they have ${L} on the bottom.`,`${mix(S)} = ${S[0]*L/S[1]}/${L} and ${n2}/${d2} = ${n2*L/d2}/${L}. Subtract the numerators, then simplify.`],
+   oops:[[fadd(S,Y),'Looks like you added. To undo adding, subtract!']],
+   st:()=>({pos:{crisp:[300,300,1],nug:[415,300,1],crunch:[535,300,1],bite:[660,300,1]},back:`${PANEL(14,228,eq,19)}${SPEED(250,214)}`})}},
+  R=>{const a=R.i(3,9),b=R.i(2,9)*10,c=R.i(2,9),eq=`${a} \u00d7 (${b} + ${c}) = ${a} \u00d7 ${b} + ?`;return{who:'crunch',p:{a,b,c},kind:'int',ans:F(a*c),
+   story:`The last belt carries the crew toward the pantry. Its panel shows a number sentence with parentheses: ${eq}. Next to it, someone has painted a green pickle arrow.`,
+   say:'Parentheses! I can split those apart. Let\u2019s crunch it!',ask:'What number goes where the ? is?',
+   hints:[`The parentheses group ${b} + ${c} together, and the whole group gets multiplied by ${a}.`,`You can split it up: multiply ${a} by each number inside the parentheses, then add the two parts.`,`${a} \u00d7 ${b} is already on the right side. Which number inside the parentheses still needs to be multiplied by ${a}?`],
+   oops:[[F(c),`That number still needs to be multiplied by ${a}!`],[F(a*(b+c)),'That\u2019s the value of the whole left side. Just find the missing part.'],[F(a*b),'That part is already on the right side. What\u2019s still missing?']],
+   st:()=>({pos:{crisp:[80,300,1],nug:[185,300,1],bite:[290,300,1],crunch:[395,300,1]},back:`${PANEL(470,322,eq,18)}${SPEED(335,214)}`})}}
+ ]},
+{key:'Crate Pin Key',title:'The Pantry Vault',std:'Patterns & relationships',code:'5.3.7.2, 5.3.7.4, 5.3.7.5',time:'3:00 AM',theme:'pantry',
+ intro:['The pantry is stacked to the ceiling with crates. At the very back stands a round steel vault with a giant wheel.','Squeak... squeak... It\u2019s the night mop-bot, rolling closer! The crew ducks behind the crates.','The vault\u2019s lock is covered in pattern puzzles. Crack all three patterns and the wheel will turn.'],
+ introSay:['crisp','Stay quiet, stay hidden, and look for the pattern.'],
+ outro:['The vault wheel spins and the door swings open: FWOOMP. The mop-bot squeaks away down the hall.','Inside, on a shelf all by itself, sits a jar of cloudy green brine.','Something inside the jar knocks on the glass. Tap. Tap. Tap-tap.'],
+ outroSay:['bite','Either that jar is haunted... or we found P.'],
+ qs:[
+  R=>{const d=R.i(2,5),b=R.i(1,5),n=R.i(6,15),f=k=>b+d*k;return{who:'crunch',p:{n,f1:f(1),f2:f(2),f3:f(3)},kind:'int',ans:F(f(n)),
+   story:`Squeak... squeak... the mop-bot is coming! Bruh builds a wall of crates to hide behind, in a growing pattern. Figure 1 has ${f(1)} crates, Figure 2 has ${f(2)} crates, and Figure 3 has ${f(3)} crates.`,
+   say:'Every figure grows the same way. I LOVE patterns!',ask:`If the pattern keeps going, how many crates will be in Figure ${n}?`,
+   hints:['How many crates get added from one figure to the next?',`Each new figure adds ${d} crates. In the picture, the gold crates never change, and there is one column of ${d} brown crates for each figure number.`,`Figure 1 = ${d} \u00d7 1 + ${b}. Figure 2 = ${d} \u00d7 2 + ${b}. Use the same rule for Figure ${n}.`],
+   oops:[[F(f(4)),'That\u2019s Figure 4. Keep the pattern going all the way!'],[F(d*n),`Don\u2019t forget the ${b} gold crate${s_(b)}!`]],
+   st:()=>({pos:{crisp:[70,318,1],crunch:[175,318,1],nug:[548,318,1],bite:[645,318,.95]},back:`${MOPBOT(745)}${FIG(250,1,d,b)}${FIG(318,2,d,b)}${FIG(404,3,d,b)}`,front:`${TAG(268,338,'Figure 1',{fs:13})}${TAG(345,338,'Figure 2',{fs:13})}${TAG(440,338,'Figure 3',{fs:13})}${TAG(380,140,`Figure ${n} = ?`)}`})}},
+  R=>{const a=R.i(2,8),k=R.i(2,4),m=R.i(6,12),N=i=>a*i,B=i=>a*k*i,row=f=>[0,1,2,3,4].map(f).join(', ');return{who:'bite',p:{a,ak:a*k,m:N(m)},kind:'int',ans:F(B(m)),
+   story:`The vault door has a glowing number board. Nug\u2019s pattern starts at 0 and adds ${a} each time. Saucy\u2019s pattern starts at 0 and adds ${a*k} each time. The board shows Nug: ${row(N)}... and Saucy: ${row(B)}...`,
+   say:'My pattern grows faster than Nug\u2019s. Is there a connection?',ask:`When Nug\u2019s pattern reaches ${N(m)}, what number is in the same spot in Saucy\u2019s pattern?`,
+   hints:['Look at the numbers that are in the same spot in each pattern. Compare each pair.',`Compare the pairs: ${N(1)} and ${B(1)}, ${N(2)} and ${B(2)}, ${N(3)} and ${B(3)}. What do you notice?`,`Each number in Saucy\u2019s pattern is ${k} times the number in the same spot in Nug\u2019s pattern. Use that with ${N(m)}.`],
+   oops:[[F(B(5)),`That\u2019s the next number in Saucy\u2019s pattern. We need the spot where Nug\u2019s pattern is at ${N(m)}.`]],
+   st:()=>({back:`<rect x="214" y="26" width="380" height="128" rx="12" fill="#1f3a2b" stroke="#6b4320" stroke-width="7"/><text x="232" y="74" font-size="21" fill="#ffd166" ${FONT}>Nug:</text><text x="296" y="74" font-size="21" fill="#fff" ${FONT}>${row(N)}, ...</text><text x="232" y="124" font-size="21" fill="#ff9aa2" ${FONT}>Saucy:</text><text x="296" y="124" font-size="21" fill="#fff" ${FONT}>${row(B)}, ...</text>`})}},
+  R=>{let a,b;do{a=R.i(2,6);b=R.i(3,11)}while(a===b||b%a===0||a%b===0);const m=R.i(4,9);return{who:'crisp',p:{a,b,t:m*a},kind:'int',ans:F(m*b),
+   story:`Last lock: the vault wheel. A ratio table on the vault says ${a} turns of the wheel open ${b} bolts, ${2*a} turns open ${2*b} bolts, and ${3*a} turns open ${3*b} bolts.`,
+   say:'It\u2019s a ratio table! Both rows grow together.',ask:`How many bolts open with ${m*a} turns of the wheel?`,
+   hints:['In a ratio table, both rows get multiplied by the same number.',`How many groups of ${a} turns fit in ${m*a} turns?`,`${m*a} turns is ${m} groups of ${a} turns, and each group of ${a} turns opens ${b} bolts.`],
+   oops:[[F(m*a),'That\u2019s the number of turns. How many bolts open?'],[F(m*a+(b-a)),'Ratio tables multiply both rows. They don\u2019t just add the same amount.']],
+   st:()=>({pos:{nug:[80,318,1],crunch:[185,318,1],bite:[295,318,1],crisp:[430,318,1]},back:`<rect x="482" y="4" width="310" height="92" rx="10" fill="#fffaf0" stroke="#4a2c14" stroke-width="4"/>${['Turns','Bolts'].map((h,i)=>`<text x="492" y="${40+i*40}" font-size="17" fill="#4a2c14" ${FONT}>${h}</text>`).join('')}${[[a,b],[2*a,2*b],[3*a,3*b],[m*a,'?']].map((c,j)=>`<text x="${578+j*56}" y="40" text-anchor="middle" font-size="20" fill="#24170e" ${FONT}>${c[0]}</text><text x="${578+j*56}" y="80" text-anchor="middle" font-size="20" fill="${c[1]==='?'?'#c94a17':'#24170e'}" ${FONT}>${c[1]}</text>`).join('')}<path d="M482 50H792M550 4V96" stroke="#4a2c14" stroke-width="2"/>`})}}
+ ]},
+{key:'Brine Key',title:'Meeting Pip the Pickle',std:'Decimals: compare, add & subtract',code:'5.3.5.9, 5.3.5.13',time:'4:00 AM',theme:'brine',
+ intro:['A pickle wearing tiny round glasses and a red apron presses a hand against the glass.','\u201cFinally! Pip the Pickle, Chief Flavor Officer. Dr. Deep Fry locked me in here because I know the recipe for Golden Dill Sauce.\u201d','\u201cMy lid only unlocks when the liquid inside is measured exactly. Hundredths matter in pickling!\u201d'],
+ introSay:['pip','Help me out of this jar, and I\u2019ll help you out of this kitchen.'],
+ outro:['POP! The lid flies off and Pip springs out in a shower of brine.','\u201cYou rescued me!\u201d Pip says, wiping off his glasses. \u201cGolden Dill Sauce is the only thing that opens the Sauce Crown door to the garden. Follow me!\u201d','Through the pantry window, the sky is turning gray. Dr. Deep Fry comes back at 6:00.'],
+ outroSay:['pip','Dill-ightful work! Now, to the Sauce Lab!'],
+ qs:[
+  R=>{const a=R.i(150,650),b=R.i(110,450),ea=Math.round(a/100),eb=Math.round(b/100);return{who:'pip',p:{a,b},kind:'dec',ans:F(a+b,100),
+   story:`Pip\u2019s jar has ${D(a)} ounces of brine. Pepite climbs up and pours in ${D(b)} ounces of lemon juice through the air hole in the lid.`,
+   say:'Measure carefully! Hundredths matter in pickling.',ask:'How many ounces of liquid are in the jar now?',
+   hints:['Adding liquid means adding decimals.','Line up the decimal points: ones over ones, tenths over tenths, hundredths over hundredths.',`Estimate first: about ${ea} + ${eb} = ${ea+eb}. Your exact answer should be close to that.`],oops:[],
+   st:()=>({pos:{nug:[100,318,1],crunch:[214,318,1],pip:[362,318,1.15],crisp:[510,318,1],bite:[660,318,1]},back:'',front:`${BOTTLE(470,135,-125,'#ffe066','LEMON')}<path d="M434 160Q410 168 392 190" stroke="#ffe066" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>${TAG(362,262,`${D(a)} oz brine`,{fs:17})}${TAG(560,84,`+ ${D(b)} oz lemon juice`,{fs:17})}`})}},
+  R=>{const X=R.i(600,1200),Y=R.i(120,480),ex=Math.round(X/100),ey=Math.round(Y/100);return{who:'nug',p:{X,Y},kind:'dec',ans:F(X-Y,100),
+   story:`Bonk! Nug bumps the shelf and the jar wobbles. It held ${D(X)} ounces, but ${D(Y)} ounces slosh out onto the floor.`,
+   say:'Sorry, sorry, SORRY, Pip!',ask:'How many ounces are still in the jar?',
+   hints:['Some liquid spilled out, so subtract.','Line up the decimal points. You may need to regroup (trade 1 for 10 of the next smaller place).',`Estimate first: about ${ex} \u2212 ${ey} = ${ex-ey}. Your exact answer should be close to that.`],oops:[],
+   st:()=>({pos:{crisp:[90,318,1],nug:[230,318,1],pip:[362,318,1.15],crunch:[600,318,1],bite:[712,318,1]},cls:{pip:'wob'},back:'',front:`<ellipse cx="476" cy="324" rx="70" ry="12" fill="#9ed37c" opacity=".75"/><ellipse cx="452" cy="322" rx="22" ry="5" fill="#c8f5b0" opacity=".7"/>${TAG(476,262,`${D(Y)} oz spilled`,{fs:17})}${TAG(362,140,`held ${D(X)} oz`,{fs:17})}`})}},
+  R=>{const w=R.i(1,9);let a,b;do{a=R.i(1,9);b=R.i(1,9)}while(a===b);const hi=w*1000+a*100+b*10,v=[w*1000+a*100+b,hi,w*1000+a*10+b];for(let i=2;i>0;i--){const j=R.i(0,i);[v[i],v[j]]=[v[j],v[i]]}const T=v.map(TH);return{who:'pip',p:{v},kind:'dec',mc:true,ans:F(hi,1000),fmt:'Type the greatest amount, just like it is written.',
+   story:`Last lock! Pip\u2019s lid has three dials. They show ${T[0]}, ${T[1]}, and ${T[2]} ounces. The lid pops open only when you pick the GREATEST amount.`,
+   say:'Careful! These numbers look alike, but they are NOT the same.',ask:'Which amount is the greatest?',
+   hints:['Line up the decimal points and compare the digits place by place, starting on the left.',`All three have ${w} in the ones place. Compare the tenths next. If two are tied, compare the hundredths.`,`Writing each one with three decimal places can help: ${v.map(x=>(x/1000).toFixed(3)).join(', ')}.`],
+   oops:[[F(w*1000+a*100+b,1000),`So close! Compare the hundredths: 0 hundredths is less than ${b} hundredths.`],[F(w*1000+a*10+b,1000),'Compare the tenths place first: this one has 0 tenths.']],
+   st:()=>({pos:{nug:[100,318,1],crunch:[214,318,1],pip:[362,318,1.15],crisp:[540,318,1],bite:[680,318,1]},back:`<rect x="472" y="78" width="318" height="110" rx="14" fill="#2b3338" stroke="#9aa7b1" stroke-width="5"/><text x="631" y="102" text-anchor="middle" font-size="15" fill="#9aa7b1" ${FONT}>LID LOCK: PICK THE GREATEST</text>${T.map((t,i)=>`<circle cx="${528+i*103}" cy="146" r="34" fill="#f2b705" stroke="#7a5600" stroke-width="4"/><text x="${528+i*103}" y="152" text-anchor="middle" font-size="17" fill="#24170e" ${FONT}>${t}</text>`).join('')}`})}}
+ ]},
+{key:'Sauce Crown Key',title:'Boss: Dr. Deep Fry',std:'Boss fight: quick mixed review',code:'',time:'5:00 AM',theme:'sauce',boss:true,
+ intro:['Pip whips up a fresh batch of Golden Dill Sauce, and the whole lab smells tangy and sweet. The Sauce Crown door to the garden is just across the room.','Then the lights flick on. It\u2019s only 5:00 AM, but Dr. Deep Fry is back early! He stomps in front of the door, swinging a giant fry basket. \u201cNuggets don\u2019t leave MY kitchen. Nuggets get FRIED!\u201d','Pip hands out squirt bottles. \u201cHis one weakness is dill! Every right answer fires a blast of Golden Dill Sauce. Three hits and he\u2019s done!\u201d'],
+ introSay:['boss','Muahaha! Time for the breakfast special!'],
+ outro:['SPLAT! The third blast hits Dr. Deep Fry right on the goggles. He slips on a puddle of Golden Dill Sauce, slides across the floor, and skids straight into the pantry.','Pepite slams the pantry door, and the 4 Piece Nugs Squad snaps the lock shut: CLICK! From inside comes a muffled voice: \u201cLet me out! You haven\u2019t seen the last of Dr. Deep Fry!\u201d','Pip turns the golden lock on the Sauce Crown door. It glows, clicks, and swings open. Warm morning sunlight pours in.'],
+ outroSay:['bite','Locked up tight! Let\u2019s go outside!'],
+ introSt:()=>({pos:BOSSPOS(null)}),
+ doneSt:()=>{const bw=250*160/260;return{late:true,wrap:{crisp:'dash'},pos:{nug:[78,318,1],pip:[172,318,1],crunch:[276,318,1],bite:[384,318,1],crisp:[586,318,1]},back:`${PANTRY_BACK}<ellipse cx="500" cy="322" rx="70" ry="10" fill="#f5c400" opacity=".85"/><g class="bslide"><svg x="${(540-bw/2).toFixed(1)}" y="${(318-250*255/260).toFixed(1)}" width="${bw.toFixed(1)}" height="250" viewBox="0 0 160 260" overflow="visible">${bossInner('hit',3)}</svg></g>${PANTRY_DOOR}`,front:`<g class="lockin">${PADLOCK(652,202)}<text x="700" y="186" text-anchor="middle" font-size="22" fill="#fff" stroke="#24170e" stroke-width="5" paint-order="stroke" ${FONT}>CLICK!</text></g><text class="letout" x="712" y="128" text-anchor="middle" font-size="20" fill="#fff" stroke="#24170e" stroke-width="5" paint-order="stroke" ${FONT}>Let me out!</text>`}},
+ qs:[
+  R=>{const[d1,d2]=R.p([[2,4],[4,8],[2,8],[3,6],[4,4],[8,8],[3,3],[5,10]]),n1=R.pf(d1),n2=R.pf(d2),L=lcm(d1,d2),S=fadd(F(n1,d1),F(n2,d2));return{who:'crisp',p:{n1,d1,n2,d2},kind:'frac',ans:S,
+   story:`Pip hands Pepite the first squirt bottle. Pepite pours in ${n1}/${d1} cup of Golden Dill Sauce, then ${n2}/${d2} cup more, and takes aim.`,
+   say:'Dill, don\u2019t fail me now!',ask:'How much sauce is in Pepite\u2019s bottle?',
+   hints:['Two amounts of sauce together means adding fractions.',d1===d2?'The denominators already match, so just add the numerators.':`Rename ${n1}/${d1} so it has ${L} on the bottom, just like ${n2}/${d2}.`,d1===d2?`Add the numerators and keep the denominator ${d1}. Then simplify if you can.`:`${rn(n1,d1,L)}. Now add the numerators and simplify if you can.`],
+   oops:[[F(n1+n2,d1+d2),'Looks like the denominators got added. Keep the denominator the same!']],
+   st:()=>({pos:BOSSPOS('crisp'),back:BOARD('SQUIRT BOTTLE',`${TAG(130,74,`${n1}/${d1} cup`)}<text x="220" y="84" text-anchor="middle" font-size="30" fill="#fff" ${FONT}>+</text>${TAG(310,74,`${n2}/${d2} cup`)}`)})}},
+  R=>{let a,b;do{a=R.i(15,60);b=R.i(2,9)}while(a%10===0||a-b<5);const A=D(a*10),B=D(b*10);return{who:'pip',p:{a,b},kind:'dec',ans:F((a-b)*10,100),
+   story:`Direct hit! Pip loads the sauce cannon with ${A} cups of Golden Dill Sauce. One mega-blast uses ${B} cup.`,
+   say:'Golden Dill Sauce cannon: READY!',ask:'After the blast, how many cups of sauce are left in the cannon?',
+   hints:['A blast uses up some sauce, so subtract.','Line up the decimal points: ones under ones, tenths under tenths.',`Think in tenths: ${a} tenths \u2212 ${b} tenths.`],
+   oops:[[F((a+b)*10,100),'Looks like you added. The blast USES sauce, so subtract!']],
+   st:()=>({pos:BOSSPOS('pip'),back:BOARD('SAUCE CANNON',`${TAG(130,74,`${A} cups`)}<text x="220" y="84" text-anchor="middle" font-size="30" fill="#fff" ${FONT}>\u2212</text>${TAG(310,74,`${B} cup blast`)}`)})}},
+  R=>{const s=R.i(2,20),d=R.i(3,12),t=i=>s+d*i,row=`${t(0)}, ${t(1)}, ${t(2)}, ${t(3)}, ?`;return{who:'crunch',p:{t0:t(0),t1:t(1),t2:t(2),t3:t(3)},kind:'int',ans:F(t(4)),
+   story:`One hit left! Dr. Deep Fry\u2019s fryer timer is counting up: ${t(0)}, ${t(1)}, ${t(2)}, ${t(3)}... Bruh cracks the timer pattern to aim the final blast.`,
+   say:'Count it, crunch it, BLAST it!',ask:'What number comes next on the timer?',
+   hints:['How much does the timer go up each time?',`Find the difference between two numbers in a row, like ${t(1)} \u2212 ${t(0)}.`,`The timer adds ${d} each time. Add ${d} to the last number.`],
+   oops:[[F(t(3)+1),'Not just one more! How much does it go up each time?']],
+   st:()=>({pos:BOSSPOS('crunch'),back:BOARD('FRYER TIMER',`<rect x="70" y="50" width="300" height="46" rx="8" fill="#0d2b1d"/><text x="220" y="83" text-anchor="middle" font-size="26" fill="#ff5a3c" ${FONT}>${row}</text>`)})}}
+ ]}
+];
+const PROLOGUE=['Dr. Deep Fry locked up the Sauce Lab and stuck a note on the fryer: \u201cNUGGETS. FRY AT 6:00 AM SHARP.\u201d','Inside a frosty basket, the 4 Piece Nugs Squad blinks awake in their red-and-black team gear.','Every snack knows the legend: somewhere in this kitchen lives a pickle named Pip, who knows the secret recipe for Golden Dill Sauce. And only Golden Dill Sauce opens the Sauce Crown door to the garden outside.','Six locked rooms. Six keys. Six hours until the fryer. Time to escape!'];
+const CREW=[['crisp','The brave leader, in a red bandana and team jacket.'],['nug','The smallest nugget, in a team beanie, and a little bit nervous.'],['crunch','The biggest nugget. Headband, sunglasses, and loves to count.'],['bite','Missing one corner. Full of jokes. Never takes off the team cap.']];
+const FINALE=['At 5:59 AM, five friends step out into the garden. Behind them, a muffled voice drifts out of the locked pantry: \u201cCan somebody at least bring me a snack?\u201d','Pip climbs the old diving board by the garden pond, which the squad has filled with Golden Dill Sauce. He bounces once, twice... and does a DOUBLE FLIP straight into the sauce. SPLOOSH!','Under the apple tree, the ants, the ladybugs, and one very polite snail are already waiting with their dip cups.','And so the nuggets and Pip opened the Golden Dill Sauce Stand: tangy, sweet, savory, and far, far away from the fryer. They lived happily ever after.'];
+const FMT={int:'Type a whole number.',dec:'Type a decimal number.',frac:'Write it in simplest form. If it\u2019s more than 1, use a mixed number: a whole number, a space, then the fraction.'};
+const DIVE=()=>{const pw=118*136/152;return{skip:['pip'],late:true,pos:{crisp:[70,318,1],nug:[160,318,1],crunch:[672,318,1],bite:[756,318,.95]},
+  back:`<g stroke="#9aa3ab" stroke-width="6"><path d="M246 318V198M266 318V198"/></g><path d="M246 300h20M246 272h20M246 244h20M246 216h20" stroke="#9aa3ab" stroke-width="4"/><g class="boardb"><rect x="244" y="196" width="168" height="10" rx="4" fill="#3a7bd5" stroke="#1f3d66" stroke-width="2"/></g><path d="M266 206h24v112" fill="none" stroke="#7f8890" stroke-width="5"/><path d="M420 282Q428 336 515 336Q602 336 610 282Z" fill="#cfd8df" stroke="#7b8790" stroke-width="4" stroke-linejoin="round"/><ellipse cx="515" cy="282" rx="95" ry="15" fill="#f5c400" stroke="#7b8790" stroke-width="4"/><path d="M460 282Q515 270 570 282" stroke="#ffe680" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  front:`<g class="pipup"><svg x="${(515-pw/2).toFixed(1)}" y="${(334-118*.967).toFixed(1)}" width="${pw.toFixed(1)}" height="118" viewBox="-8 -8 136 152" overflow="visible">${pipInner('happy',false)}</svg></g><path d="M420 282Q428 336 515 336Q602 336 610 282Q600 296 515 297Q430 296 420 282Z" fill="#cfd8df" stroke="#7b8790" stroke-width="4" stroke-linejoin="round"/><ellipse cx="515" cy="290" rx="70" ry="6" fill="#f5c400" opacity=".9"/><text x="515" y="326" text-anchor="middle" font-size="15" fill="#5b6670" ${FONT}>GOLDEN DILL SAUCE</text><g transform="translate(515 280)"><g class="splash">${[[-44,-18,8],[-24,-44,7],[0,-58,9],[24,-44,7],[44,-18,8],[-60,-4,5],[60,-4,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f5c400" stroke="#a87c00" stroke-width="2"/>`).join('')}<text y="-74" text-anchor="middle" font-size="24" fill="#fff" stroke="#7a3a00" stroke-width="5" paint-order="stroke" ${FONT}>SPLOOSH!</text></g></g><g class="pipx"><g class="pipy"><g class="pipr"><svg x="${(282-pw/2).toFixed(1)}" y="${(197-118*.967).toFixed(1)}" width="${pw.toFixed(1)}" height="118" viewBox="-8 -8 136 152" overflow="visible">${pipInner('happy',false)}</svg></g></g></g>`}};
+const PRO_STAGE=()=>{let bars='';for(let x=192;x<=608;x+=20)bars+=`M${x} 236V298`;return{pos:{crisp:[255,272,.9],nug:[352,272,.9],crunch:[452,272,.9],bite:[553,272,.9]},back:`<path d="M400 -800V96" stroke="#3f454b" stroke-width="6"/><path d="M180 232Q400 80 620 232" fill="none" stroke="#5f676e" stroke-width="8"/><rect x="180" y="226" width="440" height="76" rx="10" fill="#22282c" opacity=".55"/>`,front:`<path d="${bars}" stroke="#9aa3ab" stroke-width="4"/><rect x="176" y="224" width="448" height="12" rx="6" fill="#7f8890"/><rect x="176" y="294" width="448" height="12" rx="6" fill="#7f8890"/>${[[210,250],[300,268],[390,244],[480,276],[570,256],[250,284],[520,240]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#eaf8ff" opacity=".9"/>`).join('')}`}};
+
+/* ---------- answers ---------- */
+function parse(raw){
+  const s=String(raw).toLowerCase().replace(/,/g,'').replace(/[\u2212\u2013\u2014-]/g,' ').replace(/[^0-9./ ]/g,' ').replace(/\s*\/\s*/g,'/').trim().replace(/\s+/g,' ');
+  let m;
+  if((m=s.match(/^(\d+)\.?$/)))return{v:F(+m[1]),form:'whole'};
+  if((m=s.match(/^(\d*)\.(\d{1,6})$/)))return{v:F(+((m[1]||'0')+m[2]),10**m[2].length),form:'dec'};
+  if((m=s.match(/^(\d+)\/(\d+)$/))){if(+m[2]===0)return null;return{v:F(+m[1],+m[2]),form:'frac',n:+m[1],d:+m[2]}}
+  if((m=s.match(/^(\d+) (\d+)\/(\d+)$/))){if(+m[3]===0)return null;const w=+m[1],n=+m[2],d=+m[3];return{v:F(w*d+n,d),form:'mixed',n,d}}
+  return null;
+}
+function check(q,raw){
+  const p=parse(raw);
+  if(!p)return{st:'bad',msg:'Hmm, the lock can\u2019t read that. Type just your number answer.'};
+  if(feq(p.v,q.ans)){
+    if(q.kind!=='frac')return{st:'ok'};
+    const an=q.ans[0],ad=q.ans[1];
+    if(ad===1)return p.form==='whole'?{st:'ok'}:{st:'near',msg:'That\u2019s the right amount! It equals a whole number, so write it as a whole number.'};
+    if(p.form==='dec')return{st:'near',msg:'That\u2019s the right amount! The lock wants it as a fraction or mixed number, not a decimal.'};
+    if(an<ad)return p.form==='frac'&&gcd(p.n,p.d)===1?{st:'ok'}:{st:'near',msg:'That\u2019s the right amount! Now write it in simplest form.'};
+    if(p.form==='mixed'&&p.n>0&&p.n<p.d&&gcd(p.n,p.d)===1)return{st:'ok'};
+    if(p.form==='frac')return{st:'near',msg:'That\u2019s the right amount! Now write it as a mixed number (a whole number and a fraction).'};
+    return{st:'near',msg:'That\u2019s the right amount! Now write it in simplest form.'};
+  }
+  for(const[v,msg]of q.oops||[])if(feq(p.v,v))return{st:'no',msg};
+  if(q.kind==='dec')for(const[a,b]of[[10,1],[1,10],[100,1],[1,100]])if(feq(F(p.v[0]*a,p.v[1]*b),q.ans))return{st:'no',msg:'Your digits look right, but check where the decimal point goes!'};
+  return{st:'no',msg:null};
+}
+
+/* ---------- state ---------- */
+let state,cache={};
+const ui={moods:{},say:null,anim:null,pending:false,pendingQ:0,timer:0,resetArm:0,sk:'',lay:[],cert:null,certTimer:0};
+const fresh=(name='')=>({v:3,seed:newSeed(),name,room:0,phase:'prologue',solved:[0,0,0,0,0,0],clues:{},tries:{},done:0});
+const valid=s=>!!s&&s.v===3&&Number.isInteger(s.seed)&&Array.isArray(s.solved)&&s.solved.length===6&&s.solved.every(n=>Number.isInteger(n)&&n>=0&&n<=NQ)&&Number.isInteger(s.room)&&s.room>=0&&s.room<6&&['prologue','intro','q','done','finale'].includes(s.phase);
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return valid(s)?s:null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function sanitize(){
+  const s=state,first=s.solved.findIndex(n=>n<NQ);
+  if(typeof s.name!=='string')s.name='';
+  if(!s.clues||typeof s.clues!=='object')s.clues={};
+  if(!s.tries||typeof s.tries!=='object')s.tries={};
+  if(s.phase==='finale'&&first>=0)s.phase='prologue';
+  if(s.phase==='intro'||s.phase==='q'||s.phase==='done'){
+    if(s.room>0&&s.solved[s.room-1]<NQ){s.room=first;s.phase=s.solved[first]>0?'q':'intro'}
+    if(s.phase==='q'&&s.solved[s.room]===NQ)s.phase='done';
+    if(s.phase==='done'&&s.solved[s.room]<NQ)s.phase=s.solved[s.room]?'q':'intro';
+  }
+}
+function getQ(r,q){const k=r+'-'+q;if(cache[k])return cache[k];let out;for(let t=0;t<60;t++){out=ROOMS[r].qs[q](mkR(hashSeed(state.seed,r,q,t)));if(out.mc||!leaks(out))break}out.r=r;out.q=q;return cache[k]=out}
+
+/* ---------- drawing ---------- */
+function applyTheme(t){const v=THEMES[t],s=document.documentElement.style;for(const k in v)s.setProperty('--'+k,v[k])}
+const C4=['crisp','nug','crunch','bite'],C5=['crisp','nug','pip','crunch','bite'];
+const castFor=()=>{const ph=state.phase,r=state.room;if(ph==='prologue')return C4;if(ph==='finale')return C5;if(ROOMS[r].boss&&(ph==='intro'||ph==='q'))return[...C5,'boss'];return r>=4?C5:C4};
+const jarred=()=>state.phase!=='finale'&&state.room===4&&(state.phase==='intro'||state.phase==='q');
+const curQ=()=>ui.pending?ui.pendingQ:state.solved[state.room];
+const LINE={4:[175,318,465,615],5:[130,258,392,526,660],6:[70,165,262,360,465,652]};
+/* how high the speech bubble must sit in each problem scene so it never covers the number labels */
+const BY={'0-0':120,'0-1':95,'0-2':110,'1-0':160,'1-1':110,'1-2':175,'2-0':100,'2-1':100,'2-2':100,'3-0':110,'3-1':14,'3-2':-10,'4-0':55,'4-1':110,'4-2':60,'5-0':-16,'5-1':-16,'5-2':-16};
+function defaultSay(){const ph=state.phase,r=state.room;if(ph==='prologue')return['crisp','Wake up, team! The fryer is warming up!'];if(ph==='finale')return['bite','Whoa! A DOUBLE flip into the sauce!'];if(ph==='intro')return ROOMS[r].introSay;if(ph==='done')return ROOMS[r].outroSay;const q=getQ(r,curQ());return[q.who,q.say]}
+function stage(){const ph=state.phase,r=state.room;if(ph==='prologue')return PRO_STAGE();if(ph==='finale')return DIVE();if(ph==='q'){const q=getQ(r,curQ());return q.st?q.st():null}const RM=ROOMS[r];if(ph==='intro'&&RM.introSt)return RM.introSt();if(ph==='done'&&RM.doneSt)return RM.doneSt();return null}
+function drawCast(){
+  const ids=castFor(),ph=state.phase,base=ph==='done'||ph==='finale'?'happy':null,say=ui.say||defaultSay(),am=ui.anim||(ph==='finale'?Object.fromEntries(ids.map(i=>[i,'party'])):{}),stg=stage()||{},pos=stg.pos||{},line=LINE[ids.length];
+  let sh='',bodies='';ui.lay=[];
+  ids.filter(id=>!(stg.skip||[]).includes(id)).forEach((id,i)=>{const p=pos[id]||[line[ids.indexOf(id)],318,1],mood=ui.moods[id]||(id==='boss'?'mad':base||(id==='nug'&&ph==='prologue'?'sad':id==='nug'?'worry':'idle')),c=charSVG(id,mood,p[0],p[1],p[2]||1,id==='pip'&&jarred()),an=am[id]||((stg.cls||{})[id]||'');
+    sh+=c.sh;bodies+=`<g class="${(stg.wrap||{})[id]||'w'}"><g class="ch ${an}" data-id="${id}" style="--d:${(i*.37).toFixed(2)}s">${c.body}</g></g>`;ui.lay.push({id,x:p[0],foot:p[1],h:c.h})});
+  let fx='';if(ui.blast){const sp=ui.lay.find(l=>l.id===ui.blast),bo=ui.lay.find(l=>l.id==='boss');if(sp&&bo)fx=`<path class="blast" d="M${sp.x+30} ${sp.foot-70}Q${(sp.x+bo.x)/2} ${sp.foot-230} ${bo.x-8} ${bo.foot-150}" stroke="#f5c400" stroke-width="12" fill="none" stroke-linecap="round"/><g transform="translate(${bo.x-6} ${bo.foot-150})"><g class="splat"><path d="M0 -32L9 -11L32 -15L15 2L28 24L4 13L-8 32L-11 9L-34 7L-13 -6Z" fill="#ffd23f" stroke="#a87c00" stroke-width="3"/><text y="6" text-anchor="middle" font-size="15" fill="#7a3a00" ${FONT}>SPLAT!</text></g></g>`}
+  $('act').innerHTML=(stg.back||'')+sh+bodies+(stg.front||'')+fx;
+  ui.by=ph==='q'?BY[state.room+'-'+curQ()]:undefined;
+  $('ov').innerHTML=ui.lay.map((c,i)=>(stg.hide||[]).includes(c.id)?'':`<span class="cn" data-i="${i}">${CH[c.id].name}</span>`).join('')+(say?`<svg id="tail" class="${stg.late?'late':''}" width="1" height="1" aria-hidden="true"><polygon fill="#fff" stroke="#2b1a0e" stroke-width="3" stroke-linejoin="round"/></svg><div class="bubble${stg.late?' late':''}" id="bub" data-who="${say[0]}"><b>${CH[say[0]].name}</b>${esc(say[1])}</div>`:'');
+  placeOv();
+}
+function placeOv(){
+  const el=$('scene'),W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const s=Math.min(W/800,H/360),ox=(W-800*s)/2,oy=H-360*s;
+  document.querySelectorAll('#ov .cn').forEach(n=>{const c=ui.lay[+n.dataset.i];if(!c)return;n.style.left=(ox+c.x*s).toFixed(1)+'px';n.style.top=Math.min(H-20,oy+c.foot*s+3).toFixed(1)+'px'});
+  const b=$('bub');if(!b)return;const c=ui.lay.find(l=>l.id===b.dataset.who);if(!c)return;
+  const ax=ox+c.x*s,ay=oy+(c.foot-c.h*.9)*s,bw=b.offsetWidth,bh=b.offsetHeight,left=Math.max(6,Math.min(W-bw-6,ax-bw/2)),lim=ui.by==null?Infinity:oy+ui.by*s,top=Math.max(4,Math.min(ay-14,lim)-bh),bot=top+bh,tx=Math.max(left+20,Math.min(left+bw-20,ax));
+  b.style.left=left.toFixed(1)+'px';b.style.top=top.toFixed(1)+'px';
+  const t=$('tail');if(t){const tip=Math.max(bot+10,ay-3);t.querySelector('polygon').setAttribute('points',`${(tx-10).toFixed(1)},${(bot-4).toFixed(1)} ${(tx+10).toFixed(1)},${(bot-4).toFixed(1)} ${ax.toFixed(1)},${tip.toFixed(1)}`)}
+}
+function renderHud(){
+  const ph=state.phase,r=state.room;let left,time;
+  if(ph==='prologue'){left='Prologue<small>The kitchen at midnight</small>';time='11:59 PM'}
+  else if(ph==='finale'){left='Escaped!<small>All 6 keys collected</small>';time='5:59 AM'}
+  let sub=ph==='finale'?'With 1 minute to spare!':'Dr. Deep Fry returns at 6:00 AM',extra='';
+  if(ph!=='prologue'&&ph!=='finale'){const n=state.solved[r];left=`Room ${r+1}<small>${esc(ROOMS[r].title)}</small><span class="locks" role="img" aria-label="${n} of ${NQ} locks open">${Array.from({length:NQ},(_,i)=>`<i class="${i<n?'y':''}"></i>`).join('')}</span>`;time=ROOMS[r].time;
+    if(ROOMS[r].boss){if(ph==='done')sub='Dr. Deep Fry: locked up!';else{const hp=NQ-n;sub='Dr. Deep Fry';extra=`<span class="hp" role="img" aria-label="Dr. Deep Fry has ${hp} of ${NQ} hit points left">${Array.from({length:NQ},(_,i)=>`<i class="${i<hp?'on':''}"></i>`).join('')}</span>`}}}
+  $('hud').innerHTML=`<div class="chip">${left}</div><div class="chip tr">${time}<small>${sub}</small>${extra}</div>`;
+}
+function renderRooms(){
+  $('rooms').innerHTML=ROOMS.map((rm,i)=>{const got=state.solved[i]===NQ,acc=i===0||state.solved[i-1]===NQ,on=(state.phase==='intro'||state.phase==='q'||state.phase==='done')&&state.room===i;
+    return`<button type="button" class="rm${on?' on':''}${got?' got':''}" data-i="${i}"${acc?'':' disabled'}${on?' aria-current="step"':''} aria-label="Room ${i+1}: ${esc(rm.title)}${got?', key earned':acc?'':', locked'}">${got?KEY_SVG:LOCK_SVG(acc)}<span><span class="rl">Room </span>${i+1}<small>${esc(got?rm.key:rm.title)}</small></span></button>`}).join('');
+}
+const paras=a=>a.map(p=>`<p>${esc(p)}</p>`).join('');
+const dotsHTML=qi=>`${Array.from({length:NQ},(_,i)=>`<i class="${i<state.solved[state.room]?'y':i===qi?'c':''}"></i>`).join('')}<span>${ROOMS[state.room].boss?'Hit':'Lock'} ${qi+1} of ${NQ}</span>`;
+function renderCard(){
+  const ph=state.phase,r=state.room,keys=state.solved.filter(n=>n===NQ).length;let h='';
+  if(ph==='prologue'){
+    h=`<span class="tag">Prologue \u00b7 11:59 PM</span><h2>Midnight at the Sauce Lab</h2>${paras(PROLOGUE)}<h3 style="margin:4px 0 8px;font-size:20px">Meet the 4 Piece Nugs Squad</h3><ul class="crew">${CREW.map(([id,t])=>`<li><b>${CH[id].name}</b>${esc(t)}</li>`).join('')}</ul><label class="lbl" for="nm">Your name for the escape certificate (optional)</label><input id="nm" type="text" maxlength="30" autocomplete="off" value="${esc(state.name)}"><div class="row"><button class="btn" id="go" type="button">Start the escape</button></div>`;
+  }else if(ph==='intro'){
+    const n=state.solved[r];
+    h=`<span class="tag">Room ${r+1} \u00b7 ${esc(ROOMS[r].time)}</span><h2>${esc(ROOMS[r].title)}</h2>${paras(ROOMS[r].intro)}<p class="skill"><b>Math skill:</b> ${esc(ROOMS[r].std)}${ROOMS[r].code?` (MN ${esc(ROOMS[r].code)})`:''}</p><div class="row"><button class="btn" id="go" type="button">${ROOMS[r].boss?(n?'Back to the fight':'Start the boss fight'):n?`Back to lock ${n+1} of ${NQ}`:`Start lock 1 of ${NQ}`}</button></div>`;
+  }else if(ph==='q'){
+    const qi=curQ(),q=getQ(r,qi),k=r+'-'+qi,cl=state.clues[k]||0,dis=ui.pending?' disabled':'';
+    h=`<span class="tag">Room ${r+1} \u00b7 ${esc(ROOMS[r].std)}</span><h2>${esc(ROOMS[r].title)}</h2><div class="dots" id="dots">${dotsHTML(qi)}</div><p class="story" id="story">${esc(q.story)}</p><div class="ask" id="ask">${esc(q.ask)}</div><p class="fmt">${q.fmt||FMT[q.kind]}</p><form id="af" autocomplete="off"><label class="sr" for="ans">Your answer</label><input id="ans" type="text" inputmode="${q.kind==='int'?'numeric':q.kind==='dec'?'decimal':'text'}" autocomplete="off" spellcheck="false" required${dis}><button class="btn" id="sub" type="submit"${dis}>Unlock</button><button class="btn alt" id="clue" type="button"${cl>=3||ui.pending?' disabled':''}>${cl<3?`Get a clue (${cl} of 3 used)`:'All 3 clues used'}</button></form><p class="fb" id="fb" aria-live="polite"></p><ol class="clues" id="clues">${q.hints.slice(0,cl).map((t,i)=>`<li><b>Clue ${i+1}:</b> ${esc(t)}</li>`).join('')}</ol><div class="row" id="nextRow" hidden><button class="btn" id="next" type="button">Next lock</button></div><div class="row"><button class="link" id="reread" type="button">Reread the room story</button></div>`;
+  }else if(ph==='done'){
+    h=`<span class="tag">Room ${r+1} complete</span><h2>${esc(ROOMS[r].title)}</h2><div class="keybig">${KEY_SVG}<div><b>${esc(ROOMS[r].key)} earned!</b>${ROOMS[r].boss?'Dr. Deep Fry is defeated!':`All ${NQ} locks are open.`}</div></div>${paras(ROOMS[r].outro)}<div class="row"><button class="btn" id="go" type="button">${r<5?`On to Room ${r+2}: ${esc(ROOMS[r+1].title)}`:'Open the Sauce Crown door'}</button></div>`;
+  }else{
+    h=`<span class="tag">Epilogue \u00b7 5:59 AM</span><h2>Happily ever after</h2>${paras(FINALE)}<div class="certblock"><h3 style="margin:18px 0 8px;font-size:24px">Your certificate</h3><img id="certimg" class="certimg" alt="Certificate: I escaped the Sauce Lab"><p class="tip" id="certtip">Drawing your certificate...</p><label class="lbl" for="cname">Name on the certificate</label><input id="cname" type="text" maxlength="30" autocomplete="off" value="${esc(state.name)}" placeholder="Type your name"><div class="row"><button class="btn" id="pdf" type="button">Download PDF</button><button class="btn alt" id="png" type="button">Download picture</button></div><p class="tip" id="dlmsg" aria-live="polite" style="margin-top:10px"></p></div><div class="row"><button class="btn alt" id="again" type="button">Play again with new numbers</button></div>`;
+  }
+  h+=`<div class="foot"><span>${keys} of 6 keys \u00b7 Your numbers are different from everyone else\u2019s.</span><button class="btn alt sm" id="reset" type="button">Start over</button></div>`;
+  $('card').innerHTML=h;
+  if(ph==='finale')buildCert();
+}
+function confetti(on){const c=$('confetti');if(!on){c.innerHTML='';return}if(c.childElementCount)return;const cols=['#e63946','#f2b705','#2a9d8f','#6aa84f','#ff7a1a','#4da3ff'];let h='';for(let i=0;i<40;i++)h+=`<i style="left:${(i*2.5+Math.random()*2).toFixed(1)}%;background:${cols[i%6]};animation-duration:${(2.6+Math.random()*2.4).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></i>`;c.innerHTML=h}
+function render(){
+  if(state.phase==='q'&&!ui.pending&&state.solved[state.room]===NQ)state.phase='done';
+  const ph=state.phase,theme=ph==='prologue'?'fryer':ph==='finale'?'garden':ROOMS[state.room].theme,done=ph==='done',sk=theme+done;
+  applyTheme(theme);
+  if(ui.sk!==sk){$('bg').innerHTML=SC[theme]({done});$('room').innerHTML=`<svg viewBox="-240 -330 1280 690" preserveAspectRatio="xMidYMax slice">${SC[theme]({done})}</svg>`;ui.sk=sk}
+  renderRooms();renderHud();drawCast();renderCard();confetti(ph==='finale');
+}
+
+/* ---------- certificate (canvas -> PNG and PDF) ---------- */
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+const solo=s=>s.replace(/<use href="#hz"/g,`<image href="${HORSE}"`);
+const charURL=id=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 136 152" width="272" height="304">${solo(inner(id,'happy',false))}</svg>`);
+const certName=()=>(state.name||'').trim()||'Master Escaper';
+function drawKeyIcon(x,cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle='#f2b705';x.strokeStyle='#7a5600';x.lineWidth=2.5;x.beginPath();x.arc(10,16,7,0,Math.PI*2);x.fill();x.stroke();x.fillStyle='#fff6cc';x.beginPath();x.arc(10,16,2.6,0,Math.PI*2);x.fill();x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(17,16);x.lineTo(29,16);x.moveTo(24,16);x.lineTo(24,21);x.moveTo(28,16);x.lineTo(28,20);x.stroke();x.restore()}
+function paintCert(x,horse,chars){
+  const W=1650,H=1275,name=certName();
+  x.fillStyle='#fff7e0';x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(W/2,H/2,200,W/2,H/2,900);g.addColorStop(0,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(242,183,5,.18)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='#c89200';x.lineWidth=14;x.strokeRect(40,40,W-80,H-80);x.lineWidth=4;x.strokeStyle='#d62828';x.strokeRect(70,70,W-140,H-140);
+  if(horse){const hh=190,hw=hh*HW/HH;x.drawImage(horse,112,96,hw,hh);x.save();x.translate(W-110,100);x.scale(-1,1);x.drawImage(horse,0,0,hw,hh);x.restore()}
+  x.textAlign='center';x.textBaseline='alphabetic';
+  x.fillStyle='#b84f0c';x.font='700 44px Fredoka, Nunito, sans-serif';x.fillText('NUGGET ESCAPE CERTIFICATE',W/2,175);
+  x.fillStyle='#d62828';let fs=118;x.font=`700 ${fs}px Fredoka, Nunito, sans-serif`;while(x.measureText('I Escaped the Sauce Lab!').width>1030&&fs>60){fs-=4;x.font=`700 ${fs}px Fredoka, Nunito, sans-serif`}x.fillText('I Escaped the Sauce Lab!',W/2,310);
+  x.fillStyle='#5f4b3b';x.font='700 38px Nunito, sans-serif';x.fillText('This certifies that',W/2,395);
+  fs=110;x.font=`700 ${fs}px Fredoka, Nunito, sans-serif`;while(x.measureText(name).width>1250&&fs>48){fs-=4;x.font=`700 ${fs}px Fredoka, Nunito, sans-serif`}x.fillStyle='#24170e';x.fillText(name,W/2,510);
+  x.strokeStyle='#c89200';x.lineWidth=4;x.beginPath();x.moveTo(W/2-520,540);x.lineTo(W/2+520,540);x.stroke();
+  x.fillStyle='#3d2b1d';x.font='700 36px Nunito, sans-serif';x.fillText('dodged the fryer, rescued Pip the Pickle, defeated Dr. Deep Fry,',W/2,610);x.fillText('and helped the 4 Piece Nugs Squad escape before 6:00 AM.',W/2,658);
+  for(let i=0;i<6;i++)drawKeyIcon(x,W/2-6*44+i*88,680,2.6);
+  if(chars){const ids=['crisp','nug','pip','crunch','bite'],hs=[300,252,288,336,300];let cx=W/2-2*255;ids.forEach((id,i)=>{const h=hs[i],w=h*272/304;x.drawImage(chars[i],cx-w/2,1112-h*.967,w,h);cx+=255})}
+  x.fillStyle='#5f4b3b';x.font='700 30px Nunito, sans-serif';x.fillText(new Date(state.done||Date.now()).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),W/2,1160);
+  x.font='italic 700 26px Nunito, sans-serif';x.fillText('Dr. Deep Fry never saw it coming.',W/2,1198);
+}
+async function makeCert(){
+  const c=document.createElement('canvas');c.width=1650;c.height=1275;const x=c.getContext('2d');if(!x)return null;
+  try{if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load('700 60px Fredoka'),document.fonts.load('700 30px Nunito')]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+  let horse=null,chars=null;try{horse=await loadImg(HORSE)}catch(e){}
+  try{chars=await Promise.all(['crisp','nug','pip','crunch','bite'].map(id=>loadImg(charURL(id))))}catch(e){chars=null}
+  paintCert(x,horse,chars);
+  try{return{c,url:c.toDataURL('image/png')}}catch(e){paintCert(x,horse,null);try{return{c,url:c.toDataURL('image/png')}}catch(e2){return null}}
+}
+let certRun=0;
+async function buildCert(){
+  const run=++certRun,img=$('certimg'),tip=$('certtip');if(!img)return;
+  const cert=await makeCert();if(run!==certRun||!$('certimg'))return;
+  if(!cert){$('certtip').textContent='Your browser could not draw the certificate. Take a screenshot of this page instead!';return}
+  ui.cert=cert;$('certimg').src=cert.url;
+  $('certtip').textContent=window.claude?'Use the buttons below to save it. If they don\u2019t work here, press and hold (or right-click) the certificate and choose Save Image.':'Use the buttons below to save it as a PDF or a picture.';
+}
+function b64bytes(url){const b=atob(url.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function makePDF(jpg,w,h){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;const add=v=>{const b=typeof v==='string'?enc.encode(v):v;parts.push(b);len+=b.length};
+  add('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  const obj=(n,body)=>{offs[n]=len;add(`${n} 0 obj\n${body}\nendobj\n`)};
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  offs[4]=len;add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);add(jpg);add('\nendstream\nendobj\n');
+  const cs='q 792 0 0 612 0 0 cm /Im0 Do Q';obj(5,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  const xref=len;let t=`xref\n0 6\n0000000000 65535 f \n`;for(let i=1;i<=5;i++)t+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  add(t+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+let DL=null;try{const u=window.claude&&window.claude.use;if(typeof u==='function')Promise.resolve(u('downloads')).then(d=>{DL=d},()=>{})}catch(e){}
+async function download(kind){
+  const msg=$('dlmsg'),cert=ui.cert;if(!cert){msg.textContent='One moment, the certificate is still being drawn.';return}
+  const nm=(certName().replace(/[^A-Za-z0-9 _.-]/g,'').trim().slice(0,40))||'Escaper',base=`I escaped the Sauce Lab - ${nm}`;
+  let blob,file;
+  if(kind==='pdf'){blob=makePDF(b64bytes(cert.c.toDataURL('image/jpeg',.92)),cert.c.width,cert.c.height);file=base+'.pdf'}
+  else{blob=await new Promise(r=>cert.c.toBlob(r,'image/png'));file=base+'.png'}
+  if(!blob){msg.textContent='Saving didn\u2019t work. Press and hold (or right-click) the certificate and choose Save Image.';return}
+  if(DL){try{await DL.save({filename:file,data:blob});msg.textContent='Saved! Look in your downloads.';return}catch(e){const c=e&&e.code;if(c==='declined'){msg.textContent='Download canceled.';return}if(c==='rate_limited'){msg.textContent='One moment, then try again.';return}}}
+  if(window.claude){msg.textContent='This page can\u2019t download files here. Press and hold (or right-click) the certificate picture above and choose Save Image.';return}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);msg.textContent='Downloading '+file;
+}
+
+/* ---------- actions ---------- */
+function setFb(cls,text,who,mood,anim){const fb=$('fb');fb.className='fb '+cls;fb.innerHTML=(who?`<span class="mini ${anim||''}">${miniSVG(who,mood)}</span>`:'')+`<span>${esc(text)}</span>`}
+function calm(){clearTimeout(ui.timer);ui.moods={};ui.say=null;ui.anim=null;ui.blast=null}
+function focusAns(){const a=$('ans');if(a&&!a.disabled)a.focus({preventScroll:true})}
+function enterRoom(i){calm();ui.pending=false;state.room=i;state.phase=state.solved[i]===NQ?'done':state.solved[i]>0?'q':'intro';save();render();if(window.innerWidth<900)$('scene').scrollIntoView?.({block:'start',behavior:'smooth'})}
+function react(kind,who){
+  clearTimeout(ui.timer);const ids=castFor(),boss=ids.includes('boss');
+  if(kind==='ok'){ui.moods=Object.fromEntries(ids.map(i=>[i,i==='boss'?'hit':'happy']));ui.anim=Object.fromEntries(ids.map(i=>[i,i==='boss'?'shake':'hop']));if(boss){ui.blast=who;ui.say=['boss',state.solved[state.room]>=NQ?'NOOOOO! I\u2019m slipping!':pick(OUCH)]}else ui.say=[who,pick(YAY[who])]}
+  else if(kind==='no'){ui.moods={[who]:'sad'};if(ids.includes('nug'))ui.moods.nug='sad';ui.anim={[who]:'shake'};if(boss){ui.moods.boss='laugh';ui.anim.boss='hop';ui.say=['boss',pick(TAUNT)]}else ui.say=[who,pick(OOPS[who])];ui.timer=setTimeout(()=>{ui.moods={[who]:'think'};ui.anim=null;drawCast()},1900)}
+  else{ui.moods={[who]:'think'};ui.anim=null;ui.say=[who,kind==='near'?'So close! Just tidy up how it\u2019s written.':CLUE[who]]}
+  drawCast();
+}
+function go(){
+  const ph=state.phase,r=state.room;
+  if(ph==='prologue'){state.name=($('nm')?.value||'').trim().slice(0,30);enterRoom(0);return}
+  if(ph==='intro'){calm();state.phase='q';save();render();focusAns();return}
+  if(ph==='done'){if(r<5){enterRoom(r+1);return}calm();state.phase='finale';if(!state.done)state.done=Date.now();save();render()}
+}
+function submit(){
+  if(ui.pending||state.phase!=='q')return;
+  const r=state.room,qi=state.solved[r];if(qi>=NQ)return;
+  const q=getQ(r,qi),inp=$('ans'),k=r+'-'+qi,res=check(q,inp.value);
+  if(res.st==='ok'){
+    ui.pending=true;ui.pendingQ=qi;state.solved[r]++;save();
+    const bossRoom=!!ROOMS[r].boss,left=NQ-state.solved[r];setFb('ok',bossRoom?(left?`Direct hit! ${left} more hit${s_(left)} to go.`:'Direct hit! Dr. Deep Fry is going down!'):`Correct! Lock ${qi+1} of ${NQ} is open.`,q.who,'happy','hop');
+    inp.disabled=true;$('sub').disabled=true;$('clue').disabled=true;
+    $('next').textContent=state.solved[r]===NQ?(bossRoom?'Watch him slip!':`Claim the ${ROOMS[r].key}`):(bossRoom?'Next blast':'Next lock');$('nextRow').hidden=false;$('next').focus({preventScroll:true});
+    $('dots').innerHTML=dotsHTML(qi);renderHud();renderRooms();react('ok',q.who);return;
+  }
+  state.tries[k]=(state.tries[k]||0)+1;save();
+  if(res.st==='bad'){setFb('err',res.msg);return}
+  if(res.st==='near'){setFb('near',res.msg,q.who,'think');react('near',q.who);return}
+  const cl=state.clues[k]||0,nudge=state.tries[k]>=2&&cl<3;
+  setFb('err',(res.msg||pick(NOPE))+(nudge?' Tip: try a clue!':''),q.who,'sad','shake');
+  if(nudge){const c=$('clue');c.classList.remove('pulse');void c.offsetWidth;c.classList.add('pulse')}
+  react('no',q.who);inp.select();
+}
+function next(){calm();ui.pending=false;const r=state.room;if(state.solved[r]===NQ){state.phase='done';save();ui.anim=Object.fromEntries(castFor().map(i=>[i,'hop']));render()}else{render();focusAns()}}
+function clue(){
+  const r=state.room,qi=state.solved[r];if(ui.pending||state.phase!=='q'||qi>=NQ)return;
+  const k=r+'-'+qi,q=getQ(r,qi);let cl=state.clues[k]||0;if(cl>=3)return;
+  cl++;state.clues[k]=cl;save();
+  const li=document.createElement('li');li.innerHTML=`<b>Clue ${cl}:</b> ${esc(q.hints[cl-1])}`;$('clues').appendChild(li);
+  const b=$('clue');b.textContent=cl<3?`Get a clue (${cl} of 3 used)`:'All 3 clues used';b.disabled=cl>=3;b.classList.remove('pulse');
+  react('clue',q.who);
+}
+function restart(){const n=state.name;state=fresh(n);cache={};calm();ui.pending=false;ui.resetArm=0;ui.cert=null;save();render();window.scrollTo?.(0,0)}
+function resetClick(b){if(Date.now()-ui.resetArm<4000){restart();return}ui.resetArm=Date.now();b.textContent='Click again to start over with new numbers';setTimeout(()=>{if(b.isConnected)b.textContent='Start over'},4000)}
+
+$('card').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.id==='go')go();else if(b.id==='next')next();else if(b.id==='clue')clue();else if(b.id==='reset')resetClick(b);else if(b.id==='again')restart();
+  else if(b.id==='pdf')download('pdf');else if(b.id==='png')download('png');
+  else if(b.id==='reread'){calm();ui.pending=false;state.phase='intro';save();render()}});
+$('card').addEventListener('submit',e=>{e.preventDefault();submit()});
+$('card').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm'){e.preventDefault();go()}});
+$('card').addEventListener('input',e=>{if(e.target.id!=='cname')return;state.name=e.target.value.slice(0,30);save();clearTimeout(ui.certTimer);ui.certTimer=setTimeout(buildCert,450)});
+/* testing shortcut: 5 quick taps on the clock box show the current answer */
+function peek(){if(state.phase!=='q'||ui.pending)return;const fb=$('fb'),inp=$('ans');if(!fb||!inp)return;const a=ansStr(getQ(state.room,curQ()));inp.value=a;inp.focus({preventScroll:true});fb.className='fb peek';fb.innerHTML=`<span>Test answer filled in: ${esc(a)}. Press Enter.</span>`}
+$('hud').addEventListener('click',e=>{if(!e.target.closest('.chip.tr'))return;const now=Date.now();ui.taps=(now-(ui.tapT||0)<2500?(ui.taps||0):0)+1;ui.tapT=now;if(ui.taps>=5){ui.taps=0;peek()}});
+$('rooms').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b&&!b.disabled)enterRoom(+b.dataset.i)});
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>placeOv());ro.observe($('scene'))}
+try{document.fonts&&document.fonts.ready.then(()=>placeOv())}catch(e){}
+
+/* ---------- start ---------- */
+function start(d){const s=d&&d.state;state=valid(s)?JSON.parse(JSON.stringify(s)):(load()||fresh());sanitize();save();render()}
+window.claude?.hot?.snapshot?.(()=>({state}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
